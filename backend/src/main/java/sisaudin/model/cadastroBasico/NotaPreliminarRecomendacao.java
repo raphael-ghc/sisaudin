@@ -17,6 +17,8 @@ import lombok.ToString;
 @AllArgsConstructor
 @Builder
 public class NotaPreliminarRecomendacao {
+    // Posição dentro da constatação (a coluna já existia no banco, sem uso; vazia = ordem do id)
+    private Integer ordem;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

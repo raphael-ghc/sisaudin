@@ -47,8 +47,9 @@ public class NotaFinalController {
     }
 
     @PostMapping("/create-from-preliminar/{itemTrabalhoId}")
-    public ResponseEntity<NotaFinal> createFromRelatorioPreliminar(@PathVariable Long itemTrabalhoId) {
-        return ResponseEntity.ok(service.createFromRelatorioPreliminar(itemTrabalhoId));
+    public ResponseEntity<NotaFinal> createFromNotaPreliminar(@PathVariable Long itemTrabalhoId) {
+        // Copia a NA-P do item (não o RAI-P); se a NA-F já existe, devolve a existente
+        return ResponseEntity.ok(service.createFromNotaPreliminar(itemTrabalhoId));
     }
 
     @GetMapping("/{id}")

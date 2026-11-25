@@ -7,6 +7,7 @@ import {
   ArrowRightFromLine, ArrowDownFromLine, X, Move, Type, Link as LinkIcon, Calendar, Heading, Trash2, ChevronDown, Paperclip, Download
 } from 'lucide-react';
 import { useEditorAutoSave } from '../hooks/useEditorAutoSave';
+import { enviarImagemDataUrl } from '../utils/imagemDocumento';
 
 export default function RichTextEditor({ 
   title = "Editor de Documento",
@@ -42,6 +43,8 @@ export default function RichTextEditor({
   const [tableSettings, setTableSettings] = useState({ rows: 3, cols: 3 });
   const [footnoteText, setFootnoteText] = useState('');
   const [imgMeta, setImgMeta] = useState({ title: '', source: '', date: '' });
+  const [tableMeta, setTableMeta] = useState({ title: '', source: '' });
+  const metaTableRef = useRef(null);
   const savedRangeRef = useRef(null);
 
   const isInitialized = useRef(false);
@@ -89,15 +92,42 @@ export default function RichTextEditor({
     }
   };*/}
  const handleInput = () => {
-    setSelectedImg(null); 
+    setSelectedImg(null);
     if (editorRef.current) {
       const content = editorRef.current.innerHTML;
       triggerSave(content);
       if (onChange) onChange(content);
       if (onFocus) onFocus();
       window.dispatchEvent(new CustomEvent('editor-typing-scroll'));
+      if (content.includes('data:image/')) converterImagensBase64();
     }
   };
+
+  // Imagens em base64 (coladas, arrastadas ou vindas do texto antigo) vão para o servidor e o
+  // texto passa a guardar só o endereço (decisão de 19/11/2026). Enquanto envia, a imagem continua visível.
+  const converterImagensBase64 = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.querySelectorAll('img[src^="data:image/"]:not([data-enviando])').forEach(async (img) => {
+      img.setAttribute('data-enviando', '1');
+      try {
+        const url = await enviarImagemDataUrl(img.getAttribute('src'));
+        img.setAttribute('src', url);
+        img.removeAttribute('data-enviando');
+        handleInput();
+      } catch (e) {
+        console.error('Falha ao enviar a imagem:', e);
+        img.removeAttribute('data-enviando');
+        alert('Não foi possível enviar a imagem ao servidor. Ela continua no texto, mas pode impedir o salvamento se for grande. Tente colar de novo.');
+      }
+    });
+  };
+
+  // Enter cria parágrafo (<p>), e não <div>: o espaçamento entre parágrafos vale para os dois,
+  // mas <p> é o que o Word e o PDF entendem como parágrafo.
+  useEffect(() => {
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* navegador sem suporte */ }
+  }, []);
 
   const execCmd = (command, value = null) => {
     document.execCommand(command, false, value);
@@ -652,6 +682,80 @@ export default function RichTextEditor({
     handleInput();
   };
 
+  // Título e fonte de tabela: a tabela fica dentro de <figure class="custom-table-figure">,
+  // com <figcaption class="table-title"> antes e <figcaption class="table-source"> depois.
+  const findSelectedTable = () => {
+    const selection = window.getSelection();
+    let node = selection?.anchorNode;
+    while (node && node !== editorRef.current) {
+      if (node.nodeName === 'TABLE') return node;
+      node = node.parentNode;
+    }
+    return null;
+  };
+
+  const openTableMetaModal = () => {
+    const table = findSelectedTable();
+    if (!table) {
+      alert('Posicione o cursor dentro da tabela para incluir o título e a fonte.');
+      return;
+    }
+    saveSelection();
+    metaTableRef.current = table;
+    const figure = table.closest('figure.custom-table-figure');
+    const titleNode = figure?.querySelector(':scope > .table-title');
+    const sourceNode = figure?.querySelector(':scope > .table-source');
+    setTableMeta({
+      title: titleNode ? titleNode.innerText : '',
+      source: sourceNode ? sourceNode.innerText.replace(/^Fonte:\s*/, '') : ''
+    });
+    setModalConfig({ isOpen: true, type: 'tableMeta' });
+  };
+
+  const applyTableMetadata = () => {
+    setModalConfig({ isOpen: false, type: null });
+    const table = metaTableRef.current;
+    metaTableRef.current = null;
+    if (!table || !editorRef.current?.contains(table)) return;
+    const title = tableMeta.title.trim();
+    const source = tableMeta.source.trim();
+    let figure = table.closest('figure.custom-table-figure');
+    if (!figure && (title || source)) {
+      figure = document.createElement('figure');
+      figure.className = 'custom-table-figure';
+      table.parentNode.insertBefore(figure, table);
+      figure.appendChild(table);
+    }
+    if (!figure) return;
+    let titleNode = figure.querySelector(':scope > .table-title');
+    if (title) {
+      if (!titleNode) {
+        titleNode = document.createElement('figcaption');
+        titleNode.className = 'table-title';
+        figure.insertBefore(titleNode, table);
+      }
+      titleNode.innerText = title;
+    } else if (titleNode) titleNode.remove();
+    let sourceNode = figure.querySelector(':scope > .table-source');
+    if (source) {
+      if (!sourceNode) {
+        sourceNode = document.createElement('figcaption');
+        sourceNode.className = 'table-source';
+        figure.appendChild(sourceNode);
+      }
+      sourceNode.innerText = `Fonte: ${source}`;
+    } else if (sourceNode) sourceNode.remove();
+    if (!title && !source) {
+      figure.parentNode.insertBefore(table, figure);
+      figure.remove();
+    }
+    handleInput();
+  };
+
+  const insertPageBreak = () => {
+    execCmd('insertHTML', '<div class="quebra-pagina" contenteditable="false"></div><p><br/></p>');
+  };
+
   const openImageModal = (type) => {
     if (!selectedImg) return;
     saveSelection();
@@ -856,6 +960,7 @@ export default function RichTextEditor({
     if (modalConfig.type === 'imageTitle') return 'Título da Figura';
     if (modalConfig.type === 'imageSource') return 'Fonte da Figura';
     if (modalConfig.type === 'imageDate') return 'Data de Acesso da Figura';
+    if (modalConfig.type === 'tableMeta') return 'Título e Fonte da Tabela';
     return '';
   };
 
@@ -868,32 +973,46 @@ export default function RichTextEditor({
           color: black; 
           padding: 1.5rem !important; 
           min-height: 100px; 
-          outline: none; 
-          line-height: 1.5; 
+          outline: none;
+          line-height: normal;
           word-wrap: break-word; 
           background: white !important; 
           cursor: text !important;
         }
         .editor-content, .editor-content *, .editor-content p, .editor-content div, .editor-content td, .editor-content th, .editor-content span, .editor-content li, .editor-content blockquote, .editor-content h1, .editor-content h2, .editor-content h3, .editor-content h4, .editor-content h5, .editor-content h6, .editor-content b, .editor-content strong, .editor-content i, .editor-content em, .editor-content u { cursor: text !important; }
-        .editor-content, .editor-content *, .editor-content p, .editor-content div, .editor-content td, .editor-content li, .editor-content ul, .editor-content ol, .editor-content blockquote, .editor-content span { font-family: "Calibri", sans-serif !important; font-size: 14pt !important; color: black !important; text-align: justify !important; }
+        .editor-content, .editor-content *, .editor-content p, .editor-content div, .editor-content td, .editor-content li, .editor-content ul, .editor-content ol, .editor-content blockquote, .editor-content span { font-family: "Calibri", sans-serif !important; font-size: 12pt !important; color: black !important; text-align: justify !important; }
         .editor-content ul { list-style-type: disc !important; padding-left: 2.5rem !important; margin: 0.5rem 0 !important; display: block !important; text-align: justify !important; }
         .editor-content ol { padding-left: 2.5rem !important; margin: 0.5rem 0 !important; display: block !important; text-align: justify !important; }
         .editor-content ol:not([type]), .editor-content ol[type="1"], .editor-content ol[type="decimal"] { list-style-type: decimal !important; }
         .editor-content ol[type="a" s], .editor-content ol.list-lower-alpha, .editor-content ol[style*="lower-alpha"] { list-style-type: lower-alpha !important; }
         .editor-content ol[type="A" s], .editor-content ol.list-upper-alpha, .editor-content ol[style*="upper-alpha"] { list-style-type: upper-alpha !important; }
-        .editor-content li { display: list-item !important; text-align: justify !important; margin-bottom: 0.25rem; font-family: "Calibri", sans-serif !important; font-size: 14pt !important; color: black !important; }
+        .editor-content li { display: list-item !important; text-align: justify !important; margin-bottom: 0.25rem; font-family: "Calibri", sans-serif !important; font-size: 12pt !important; color: black !important; }
         .editor-content a, .editor-content a * { text-decoration: underline !important; cursor: pointer !important; }
         .editor-content font[size="4"], .editor-content font[size="4"] * { font-size: 14pt !important; font-weight: bold !important; color: black !important; }
-        .editor-content blockquote { border-left: 4px solid #cbd5e1; padding-left: 1rem; color: #475569 !important; font-style: italic; margin: 1rem 0; background: #f8fafc; padding: 0.5rem; text-align: justify !important; }
+        /* Espaçamento (19/11): linhas simples; 1,5 linha entre parágrafos, 0 antes e depois; recuo de 1,25 cm (ABNT).
+           Mesmos valores de src/styles/documento.css: mude nos dois. */
+        .editor-content, .editor-content * { line-height: normal !important; }
+        .editor-content p, .editor-content > div { margin-top: 0 !important; margin-bottom: 0 !important; }
+        .editor-content > *:not(:first-child) { margin-top: 1.5em !important; }
+        .editor-content > p:not(:has(img, table, figure)), .editor-content > div:not(:has(img, table, figure, ul, ol, blockquote)):not([class]) { text-indent: 1.25cm; }
+        /* citação longa (ABNT): recuo de 4 cm, letra 10, espaço simples, sem destaque */
+        .editor-content blockquote { margin: 0 0 0 4cm !important; padding: 0; border: 0; background: none; font-style: normal; text-indent: 0; text-align: justify !important; }
+        .editor-content blockquote, .editor-content blockquote * { font-size: 10pt !important; font-style: normal !important; text-indent: 0 !important; }
 
         .editor-content .footnote-ref { color: #2563eb !important; cursor: pointer !important; font-weight: bold; padding: 0 2px; }
         .editor-content img { cursor: default !important; }
         .editor-content .editor-footnotes, .editor-content .editor-footnotes * { font-size: 10pt !important; color: #64748b !important; text-align: justify !important; }
         .editor-content .custom-image-figure { max-width: max-content; margin: 16px auto; display: block; text-align: center !important;}
-        .editor-content .img-caption, .editor-content .img-caption * { font-size: 10pt !important; color: #64748b !important; text-align: center !important;}
+        .editor-content .img-caption, .editor-content .img-caption * { font-size: 8pt !important; color: #64748b !important; text-align: center !important;}
         .editor-content .img-title, .editor-content .img-title * { font-size: 12pt !important; font-weight: bold !important; margin-bottom: 8px; text-align: center !important;}
         .editor-content table { border-collapse: collapse; margin-bottom: 1rem; width: 100%; table-layout: fixed; }
         .editor-content td, .editor-content th { border: 1px solid #d1d5db; padding: 8px; min-width: 40px; min-height: 25px; position: relative; overflow: auto !important; resize: both !important; }
+        .editor-content table td, .editor-content table th, .editor-content table td *, .editor-content table th * { font-size: 10pt !important; }
+        .editor-content .custom-table-figure { display: block; margin: 16px 0; }
+        .editor-content .table-title, .editor-content .table-title * { display: block; font-size: 12pt !important; font-weight: bold !important; margin-bottom: 6px; text-align: center !important; }
+        .editor-content .table-source, .editor-content .table-source * { display: block; font-size: 8pt !important; color: #64748b !important; margin-top: 4px; text-align: left !important; }
+        .editor-content .quebra-pagina { display: block; height: 0; margin: 18px 0; border-top: 2px dashed #94a3b8; position: relative; cursor: default !important; }
+        .editor-content .quebra-pagina::after { content: 'Quebra de página'; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); background: white; padding: 0 8px; font-size: 8pt; color: #64748b; font-family: sans-serif; }
       `}</style>
 
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm transition-all hover:shadow-md">
@@ -983,6 +1102,12 @@ export default function RichTextEditor({
               </button>
               <button onClick={mergeCellsDown} className="p-1 hover:bg-emerald-50 border border-emerald-200 text-emerald-700 rounded flex items-center gap-1 shrink-0" title="Mesclar células na vertical (com a célula de baixo)">
                 <ArrowDownFromLine size={14} />
+              </button>
+              <button onMouseDown={(e) => e.preventDefault()} onClick={openTableMetaModal} className="px-1.5 py-0.5 hover:bg-blue-50 bg-white border border-blue-200 text-blue-700 rounded font-semibold text-[10px] shrink-0" title="Título e fonte da tabela (posicione o cursor dentro da tabela)">
+                Título/Fonte Tab.
+              </button>
+              <button onMouseDown={(e) => e.preventDefault()} onClick={insertPageBreak} className="px-1.5 py-0.5 hover:bg-gray-200 bg-white border border-gray-300 text-gray-700 rounded font-semibold text-[10px] shrink-0" title="Inserir quebra de página (o texto seguinte começa em nova página no PDF)">
+                Quebra Pág.
               </button>
 
               <div className="w-px h-4 bg-gray-300 mx-0.5 shrink-0"></div>
@@ -1102,12 +1227,19 @@ export default function RichTextEditor({
               {modalConfig.type === 'imageSource' && (
                 <div><label className="block text-sm font-medium text-gray-700 mb-1">Qual a fonte da imagem?</label><input autoFocus type="text" value={imgMeta.source} onChange={(e) => setImgMeta({...imgMeta, source: e.target.value})} className="w-full px-3 py-2 border rounded" /></div>
               )}
+              {modalConfig.type === 'tableMeta' && (
+                <div className="space-y-4">
+                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Título da tabela</label><input autoFocus type="text" value={tableMeta.title} onChange={(e) => setTableMeta({ ...tableMeta, title: e.target.value })} className="w-full px-3 py-2 border rounded" placeholder="Ex.: Tabela 1 – Contratos analisados" /></div>
+                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Fonte</label><input type="text" value={tableMeta.source} onChange={(e) => setTableMeta({ ...tableMeta, source: e.target.value })} className="w-full px-3 py-2 border rounded" placeholder="Ex.: Elaborado pela AUDIN" /></div>
+                  <p className="text-xs text-gray-500">Deixe os dois em branco para remover.</p>
+                </div>
+              )}
               {modalConfig.type === 'imageDate' && (
                 <div><label className="block text-sm font-medium text-gray-700 mb-1">Selecione a data de acesso</label><input type="date" value={imgMeta.date} onChange={(e) => setImgMeta({...imgMeta, date: e.target.value})} className="w-full px-3 py-2 border rounded" /></div>
               )}
               <div className="mt-6 flex justify-end gap-2">
                 <button onClick={() => setModalConfig({ isOpen: false, type: null })} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded transition-colors">Cancelar</button>
-                <button onClick={() => { if (modalConfig.type === 'table') confirmTable(); else if (modalConfig.type === 'footnote') confirmFootnote(); else applyImageMetadata(); }} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Confirmar</button>
+                <button onClick={() => { if (modalConfig.type === 'table') confirmTable(); else if (modalConfig.type === 'footnote') confirmFootnote(); else if (modalConfig.type === 'tableMeta') applyTableMetadata(); else applyImageMetadata(); }} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Confirmar</button>
               </div>
             </div>
           </div>

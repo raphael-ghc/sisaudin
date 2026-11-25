@@ -59,6 +59,7 @@ public class NotaPreliminarConstatacao {
     private String resumoImpacto;
 
     @OneToMany(mappedBy = "constatacao", cascade = CascadeType.ALL, orphanRemoval = true)
+    @jakarta.persistence.OrderBy("ordem ASC, id ASC")
     @Builder.Default
     private List<NotaPreliminarRecomendacao> recomendacoes = new ArrayList<>();
 

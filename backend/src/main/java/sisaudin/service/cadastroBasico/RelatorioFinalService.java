@@ -14,7 +14,9 @@ import sisaudin.repository.cadastroBasico.RelatorioFinalRepository;
 import sisaudin.repository.cadastroBasico.RelatorioPreliminarRepository;
 import jakarta.persistence.EntityNotFoundException;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -109,11 +111,13 @@ public class RelatorioFinalService {
                 novoRelatorio.getGerenciasDestinatarias().addAll(preliminar.getGerenciasDestinatarias());
             }
 
+            // As listas do preliminar já vêm na ordem gravada; a cópia guarda essa posição.
             if (preliminar.getPreliminares() != null) {
                 for (RelatorioPreliminarInformacao ip : preliminar.getPreliminares()) {
                     RelatorioFinalInformacao inf = RelatorioFinalInformacao.builder()
                             .titulo(ip.getTitulo())
                             .content(ip.getContent())
+                            .ordem(novoRelatorio.getPreliminares().size())
                             .relatorioFinal(novoRelatorio)
                             .build();
                     novoRelatorio.getPreliminares().add(inf);
@@ -129,6 +133,7 @@ public class RelatorioFinalService {
                             .resumoCriterio(c.getResumoCriterio())
                             .resumoCausa(c.getResumoCausa())
                             .resumoImpacto(c.getResumoImpacto())
+                            .ordem(novoRelatorio.getConstatacoes().size())
                             .relatorioFinal(novoRelatorio)
                             .build();
                     
@@ -148,6 +153,7 @@ public class RelatorioFinalService {
                                     .valorCustoBeneficio(r.getValorCustoBeneficio())
                                     .valorBrutoBeneficio(r.getValorBrutoBeneficio())
                                     .valorLiquidoBeneficio(r.getValorLiquidoBeneficio())
+                                    .ordem(cf.getRecomendacoes().size())
                                     .constatacao(cf)
                                     .build();
                             cf.getRecomendacoes().add(rf);
@@ -301,100 +307,53 @@ public class RelatorioFinalService {
         return repository.save(relatorio);
     }
 
+    // Mescla pelo id só dentro deste documento; a ordem é a posição na lista (ver MesclaItensDocumento).
     private void updateCollections(RelatorioFinal relatorio, RelatorioFinal dto) {
-        if (dto.getPreliminares() != null) {
-            relatorio.getPreliminares().removeIf(e -> e.getId() != null && dto.getPreliminares().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            int ordemPreliminar = 0;
-            for (RelatorioFinalInformacao incoming : dto.getPreliminares()) {
-                incoming.setOrdem(ordemPreliminar++);
-                if (incoming.getId() != null) {
-                    RelatorioFinalInformacao existing = relatorio.getPreliminares().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setRelatorioFinal(relatorio);
-                        relatorio.getPreliminares().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioFinal(relatorio);
-                    relatorio.getPreliminares().add(incoming);
-                }
-            }
-        }
+        MesclaItensDocumento.mesclar(relatorio.getPreliminares(), dto.getPreliminares(),
+                RelatorioFinalInformacao::getId, i -> i.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setContent(origem.getContent());
+                },
+                i -> i.setRelatorioFinal(relatorio),
+                RelatorioFinalInformacao::setOrdem);
 
         if (dto.getConstatacoes() != null) {
-            relatorio.getConstatacoes().removeIf(e -> e.getId() != null && dto.getConstatacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            int ordemConstatacao = 0;
-            for (RelatorioFinalConstatacao incoming : dto.getConstatacoes()) {
-                incoming.setOrdem(ordemConstatacao++);
-                if (incoming.getId() != null) {
-                    RelatorioFinalConstatacao existing = relatorio.getConstatacoes().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setResumoFato(incoming.getResumoFato());
-                        existing.setResumoCriterio(incoming.getResumoCriterio());
-                        existing.setResumoCausa(incoming.getResumoCausa());
-                        existing.setResumoImpacto(incoming.getResumoImpacto());
-                        existing.setOrdem(incoming.getOrdem());
-                        updateRecomendacoes(existing, incoming);
-                    } else {
-                        incoming.setRelatorioFinal(relatorio);
-                        if (incoming.getRecomendacoes() != null) {
-                            for (RelatorioFinalRecomendacao r : incoming.getRecomendacoes()) {
-                                r.setConstatacao(incoming);
-                                if (r.getReportes() != null) {
-                                    for (RelatorioFinalRecomendacaoReporte rep : r.getReportes()) {
-                                        rep.setRecomendacao(r);
-                                    }
-                                }
-                            }
-                        }
-                        relatorio.getConstatacoes().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioFinal(relatorio);
-                    if (incoming.getRecomendacoes() != null) {
-                        for (RelatorioFinalRecomendacao r : incoming.getRecomendacoes()) {
-                            r.setConstatacao(incoming);
-                            if (r.getReportes() != null) {
-                                for (RelatorioFinalRecomendacaoReporte rep : r.getReportes()) {
-                                    rep.setRecomendacao(r);
-                                }
-                            }
-                        }
-                    }
-                    relatorio.getConstatacoes().add(incoming);
+            Map<Long, RelatorioFinalRecomendacao> recomendacoesDoDocumento = new HashMap<>();
+            for (RelatorioFinalConstatacao c : relatorio.getConstatacoes()) {
+                for (RelatorioFinalRecomendacao r : c.getRecomendacoes()) {
+                    if (r.getId() != null) recomendacoesDoDocumento.put(r.getId(), r);
                 }
             }
+            MesclaItensDocumento.mesclar(relatorio.getConstatacoes(), dto.getConstatacoes(),
+                    RelatorioFinalConstatacao::getId, c -> c.setId(null), null,
+                    (destino, origem) -> {
+                        destino.setTitulo(origem.getTitulo());
+                        destino.setContent(origem.getContent());
+                        destino.setResumoFato(origem.getResumoFato());
+                        destino.setResumoCriterio(origem.getResumoCriterio());
+                        destino.setResumoCausa(origem.getResumoCausa());
+                        destino.setResumoImpacto(origem.getResumoImpacto());
+                        mesclarRecomendacoes(destino, origem.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    c -> {
+                        c.setRelatorioFinal(relatorio);
+                        mesclarRecomendacoes(c, c.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    RelatorioFinalConstatacao::setOrdem);
         }
-        
-        if (dto.getAnexosFinais() != null) {
-            relatorio.getAnexosFinais().removeIf(e -> e.getId() != null && dto.getAnexosFinais().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (AnexoRelatorioFinal incoming : dto.getAnexosFinais()) {
-                if (incoming.getId() != null) {
-                    AnexoRelatorioFinal existing = relatorio.getAnexosFinais().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setTipo(incoming.getTipo());
-                        existing.setOrientacao(incoming.getOrientacao());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setRelatorioFinal(relatorio);
-                        relatorio.getAnexosFinais().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioFinal(relatorio);
-                    relatorio.getAnexosFinais().add(incoming);
-                }
-            }
-        }
+
+        MesclaItensDocumento.mesclar(relatorio.getAnexosFinais(), dto.getAnexosFinais(),
+                AnexoRelatorioFinal::getId, a -> a.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setTipo(origem.getTipo());
+                    destino.setOrientacao(origem.getOrientacao());
+                    destino.setContent(origem.getContent());
+                },
+                a -> a.setRelatorioFinal(relatorio),
+                (a, posicao) -> a.setOrdem(posicao + 1));
+
         updateGerenciasDestinatarias(relatorio, dto);
     }
 
@@ -409,72 +368,53 @@ public class RelatorioFinalService {
         }
     }
 
-    private void updateRecomendacoes(RelatorioFinalConstatacao existing, RelatorioFinalConstatacao incoming) {
-        if (incoming.getRecomendacoes() != null) {
-            existing.getRecomendacoes().removeIf(e -> e.getId() != null && incoming.getRecomendacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (RelatorioFinalRecomendacao incRec : incoming.getRecomendacoes()) {
-                if (incRec.getId() != null) {
-                    RelatorioFinalRecomendacao exRec = existing.getRecomendacoes().stream()
-                            .filter(r -> incRec.getId().equals(r.getId())).findFirst().orElse(null);
-                    if (exRec != null) {
-                        exRec.setContent(incRec.getContent());
-                        exRec.setDataLimite(incRec.getDataLimite());
-                        exRec.setNivelRisco(incRec.getNivelRisco());
-                        exRec.setGerencia(incRec.getGerencia());
-                        exRec.setTipoBeneficio(incRec.getTipoBeneficio());
-                        exRec.setDetalheBeneficio(incRec.getDetalheBeneficio());
-                        exRec.setStatusBeneficio(incRec.getStatusBeneficio());
-                        exRec.setAnoImplementacao(incRec.getAnoImplementacao());
-                        exRec.setDescricaoBeneficioRealizado(incRec.getDescricaoBeneficioRealizado());
-                        exRec.setDescricaoCustoBeneficio(incRec.getDescricaoCustoBeneficio());
-                        exRec.setValorCustoBeneficio(incRec.getValorCustoBeneficio());
-                        exRec.setValorBrutoBeneficio(incRec.getValorBrutoBeneficio());
-                        exRec.setValorLiquidoBeneficio(incRec.getValorLiquidoBeneficio());
-                        updateReportes(exRec, incRec);
+    /**
+     * Recomendação com id de outra constatação do mesmo documento é movida (mantém o id e os reportes);
+     * id de fora do documento vira recomendação nova.
+     */
+    private void mesclarRecomendacoes(RelatorioFinalConstatacao constatacao,
+                                      List<RelatorioFinalRecomendacao> recebidas,
+                                      Map<Long, RelatorioFinalRecomendacao> recomendacoesDoDocumento) {
+        MesclaItensDocumento.mesclar(constatacao.getRecomendacoes(), recebidas,
+                RelatorioFinalRecomendacao::getId, r -> r.setId(null), recomendacoesDoDocumento::get,
+                (destino, origem) -> {
+                    destino.setContent(origem.getContent());
+                    destino.setDataLimite(origem.getDataLimite());
+                    destino.setNivelRisco(origem.getNivelRisco());
+                    destino.setGerencia(origem.getGerencia());
+                    destino.setTipoBeneficio(origem.getTipoBeneficio());
+                    destino.setDetalheBeneficio(origem.getDetalheBeneficio());
+                    destino.setStatusBeneficio(origem.getStatusBeneficio());
+                    destino.setAnoImplementacao(origem.getAnoImplementacao());
+                    destino.setDescricaoBeneficioRealizado(origem.getDescricaoBeneficioRealizado());
+                    destino.setDescricaoCustoBeneficio(origem.getDescricaoCustoBeneficio());
+                    destino.setValorCustoBeneficio(origem.getValorCustoBeneficio());
+                    destino.setValorBrutoBeneficio(origem.getValorBrutoBeneficio());
+                    destino.setValorLiquidoBeneficio(origem.getValorLiquidoBeneficio());
+                    mesclarReportes(destino, origem.getReportes());
+                },
+                r -> {
+                    if (r.getConstatacao() != null) {
+                        MesclaItensDocumento.tirarDoPaiAnterior(r.getConstatacao().getRecomendacoes(), r, constatacao.getRecomendacoes());
                     } else {
-                        incRec.setConstatacao(existing);
-                        if (incRec.getReportes() != null) {
-                            for (RelatorioFinalRecomendacaoReporte rep : incRec.getReportes()) {
-                                rep.setRecomendacao(incRec);
-                            }
-                        }
-                        existing.getRecomendacoes().add(incRec);
+                        mesclarReportes(r, r.getReportes()); // recomendação nova: reportes novos também
                     }
-                } else {
-                    incRec.setConstatacao(existing);
-                    if (incRec.getReportes() != null) {
-                        for (RelatorioFinalRecomendacaoReporte rep : incRec.getReportes()) {
-                            rep.setRecomendacao(incRec);
-                        }
-                    }
-                    existing.getRecomendacoes().add(incRec);
-                }
-            }
-        }
+                    r.setConstatacao(constatacao);
+                },
+                RelatorioFinalRecomendacao::setOrdem);
     }
 
-    private void updateReportes(RelatorioFinalRecomendacao existing, RelatorioFinalRecomendacao incoming) {
-        if (incoming.getReportes() != null) {
-            existing.getReportes().removeIf(e -> e.getId() != null && incoming.getReportes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (RelatorioFinalRecomendacaoReporte incRep : incoming.getReportes()) {
-                if (incRep.getId() != null) {
-                    RelatorioFinalRecomendacaoReporte exRep = existing.getReportes().stream()
-                            .filter(r -> incRep.getId().equals(r.getId())).findFirst().orElse(null);
-                    if (exRep != null) {
-                        exRep.setTipo(incRep.getTipo());
-                        exRep.setDataHora(incRep.getDataHora());
-                        exRep.setGerencia(incRep.getGerencia());
-                        exRep.setResponsavel(incRep.getResponsavel());
-                        exRep.setContent(incRep.getContent());
-                    } else {
-                        incRep.setRecomendacao(existing);
-                        existing.getReportes().add(incRep);
-                    }
-                } else {
-                    incRep.setRecomendacao(existing);
-                    existing.getReportes().add(incRep);
-                }
-            }
-        }
+    private void mesclarReportes(RelatorioFinalRecomendacao recomendacao, List<RelatorioFinalRecomendacaoReporte> recebidos) {
+        MesclaItensDocumento.mesclar(recomendacao.getReportes(), recebidos,
+                RelatorioFinalRecomendacaoReporte::getId, rep -> rep.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTipo(origem.getTipo());
+                    destino.setDataHora(origem.getDataHora());
+                    destino.setGerencia(origem.getGerencia());
+                    destino.setResponsavel(origem.getResponsavel());
+                    destino.setContent(origem.getContent());
+                },
+                rep -> rep.setRecomendacao(recomendacao),
+                (rep, posicao) -> { }); // reporte não tem ordem: segue a data/hora
     }
 }

@@ -1,0 +1,332 @@
+/*
+  Padrão dos documentos dos itens de trabalho (decisões da área, 18/11/2026).
+  Plano: docs/alteracoes-2026-11-18/PLANO-PDF-DOCUMENTOS.md
+
+  Vale na tela, na impressão do navegador (Ctrl+P) e no PDF do servidor
+  (o PDF do servidor é renderizado com a mídia "print" e recebe todo o CSS da página).
+
+  - Texto 12pt; títulos (h2, h3 e "Título" do editor) 14pt; texto das tabelas 10pt;
+    título de figura/tabela 12pt; linha "Fonte:" de figura/tabela 8pt.
+  - A capa fica fora da regra (títulos grandes próprios).
+
+  Uso: o contêiner da prévia recebe a classe "documento".
+  Documentos sem a estrutura de páginas (SAI, OS, CA, Planejamento) recebem também
+  "documento-simples", que leva todo o texto a 12pt (o título h1 mantém o tamanho).
+
+  Os seletores começam por "html body .documento.documento" de propósito: precisam
+  vencer as regras com !important que cada tela ainda tem no próprio <style>.
+*/
+
+/* Sem ligaduras ("ti", "fi"...): com elas, o texto copiado ou pesquisado no PDF perde letras. */
+html body .documento.documento,
+html body .documento.documento * {
+  font-variant-ligatures: none;
+}
+
+/* ---------- Texto dentro da margem (25/11/2026) ----------
+   Palavra longa sem espaço (ex.: "ssssss...", endereço web, nome de arquivo) passava da margem
+   direita na prévia e no PDF. Agora ela é quebrada no fim da linha.
+   - break-word não muda a largura mínima das colunas das tabelas (o Plano de Ação não se deforma);
+   - nos quadros do Plano de Ação (grade com 1fr), o min-width: 0 deixa a coluna encolher
+     até a largura dela; sem isso, a palavra longa alargava o quadro e empurrava os outros para fora. */
+html body .documento.documento,
+html body .documento.documento * {
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
+}
+html body .documento.documento .matriz-container > *,
+html body .documento.documento .matriz-text {
+  min-width: 0 !important;
+}
+
+/* ---------- Prévia na tela: folha mais larga que o painel (25/11/2026) ----------
+   No modo "Lado a Lado" o painel é mais estreito que a folha A4. Centralizada, a folha
+   transbordava para a esquerda, para uma área que não rola: o logotipo e o começo das linhas
+   ficavam cortados. "safe center" centraliza quando cabe e, quando não cabe, alinha à esquerda
+   (o resto fica acessível pela barra de rolagem). */
+@media screen {
+  html body .documento.documento.preview-container {
+    align-items: safe center !important;
+  }
+}
+
+/* ---------- Texto 12pt ---------- */
+html body .documento.documento .texto-comum,
+html body .documento.documento .texto-comum *,
+html body .documento.documento.documento-simples,
+html body .documento.documento.documento-simples *:not(h1):not(h1 *) {
+  font-family: "Calibri", "Carlito", sans-serif !important;
+  font-size: 12pt !important;
+}
+
+/* ---------- Espaçamento (decisões de 19/11/2026; valem no editor, na prévia e no PDF) ----------
+   - entre linhas: simples (como o "Simples" do Word);
+   - entre parágrafos: 1,5 linha, com 0 antes e depois de cada parágrafo (substitui a ABNT);
+   - ABNT: texto justificado e recuo de 1,25 cm na primeira linha.
+   Os mesmos valores estão no <style> do RichTextEditor.jsx: mude nos dois. */
+:root {
+  --doc-entrelinhas: normal;
+  --doc-entre-paragrafos: 1.5em;
+  --doc-recuo: 1.25cm;
+}
+html body .documento.documento .texto-comum,
+html body .documento.documento .texto-comum *,
+html body .documento.documento.documento-simples .texto-comum,
+html body .documento.documento.documento-simples .texto-comum * {
+  line-height: var(--doc-entrelinhas) !important;
+}
+/* parágrafos: 0 antes e depois; o espaço entre eles vem de um bloco para o seguinte */
+html body .documento.documento .texto-comum p,
+html body .documento.documento .texto-comum > div {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  text-align: justify !important;
+}
+/* :not(:first-child) dá a esta regra precedência sobre a de cima (que zera as margens) */
+html body .documento.documento .texto-comum > *:not(:first-child) {
+  margin-top: var(--doc-entre-paragrafos) !important;
+}
+/* recuo de primeira linha (ABNT) só em parágrafo de texto */
+html body .documento.documento .texto-comum > p:not(:has(img, table, figure)),
+html body .documento.documento .texto-comum > div:not(:has(img, table, figure, ul, ol, blockquote)):not([class]) {
+  text-indent: var(--doc-recuo);
+}
+/* parágrafo vazio (linha em branco usada antes para separar parágrafos): o espaço já é automático */
+html body .documento.documento .texto-comum > p:has(> br:only-child),
+html body .documento.documento .texto-comum > div:has(> br:only-child),
+html body .documento.documento .texto-comum > p:empty,
+html body .documento.documento .texto-comum > div:empty {
+  display: none !important;
+}
+/* citação longa (ABNT): recuo de 4 cm, letra 10, espaço simples, sem aspas nem destaque */
+html body .documento.documento blockquote,
+html body .documento.documento .texto-comum blockquote {
+  margin: 0 0 0 4cm !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-style: normal !important;
+  text-indent: 0 !important;
+  border-radius: 0 !important;
+}
+html body .documento.documento blockquote,
+html body .documento.documento blockquote *,
+html body .documento.documento .texto-comum blockquote,
+html body .documento.documento .texto-comum blockquote * {
+  font-size: 10pt !important;
+  font-style: normal !important;
+  line-height: var(--doc-entrelinhas) !important;
+  color: #000 !important;
+  text-indent: 0 !important;
+}
+/* notas de rodapé na prévia (no PDF elas vão para o pé da página, em 10) */
+html body .documento.documento .editor-footnotes,
+html body .documento.documento .editor-footnotes * {
+  font-size: 10pt !important;
+  line-height: var(--doc-entrelinhas) !important;
+  text-indent: 0 !important;
+}
+
+/* ---------- Títulos 14pt ---------- */
+html body .documento.documento h2,
+html body .documento.documento h3,
+html body .documento.documento .texto-comum h1,
+html body .documento.documento .texto-comum h2,
+html body .documento.documento .texto-comum h3,
+html body .documento.documento .texto-comum h4,
+html body .documento.documento .texto-comum font[size="4"],
+html body .documento.documento .texto-comum font[size="4"] *,
+html body .documento.documento.documento-simples h2,
+html body .documento.documento.documento-simples h3 {
+  font-size: 14pt !important;
+}
+html body .documento.documento .texto-comum font[size="4"],
+html body .documento.documento .texto-comum font[size="4"] * {
+  font-weight: bold !important;
+}
+
+/* ---------- Tabelas: texto 10pt (a tabela de dados da capa fica como está) ---------- */
+html body .documento.documento table:not(.tabela-capa) td,
+html body .documento.documento table:not(.tabela-capa) th,
+html body .documento.documento table:not(.tabela-capa) td *,
+html body .documento.documento table:not(.tabela-capa) th *,
+html body .documento.documento .texto-comum table td,
+html body .documento.documento .texto-comum table th,
+html body .documento.documento .texto-comum table td *,
+html body .documento.documento .texto-comum table th *,
+html body .documento.documento.documento-simples table td,
+html body .documento.documento.documento-simples table th,
+html body .documento.documento.documento-simples table td *,
+html body .documento.documento.documento-simples table th * {
+  font-size: 10pt !important;
+}
+
+/* ---------- Título (12pt) e fonte (8pt) de figuras e tabelas ---------- */
+html body .documento.documento .img-title,
+html body .documento.documento .img-title *,
+html body .documento.documento .table-title,
+html body .documento.documento .table-title *,
+html body .documento.documento .texto-comum .img-title,
+html body .documento.documento .texto-comum .img-title *,
+html body .documento.documento .texto-comum .table-title,
+html body .documento.documento .texto-comum .table-title *,
+html body .documento.documento.documento-simples .img-title,
+html body .documento.documento.documento-simples .img-title *,
+html body .documento.documento.documento-simples .table-title,
+html body .documento.documento.documento-simples .table-title * {
+  font-size: 12pt !important;
+  font-weight: bold !important;
+  text-align: center !important;
+}
+html body .documento.documento .table-title { display: block; margin: 0 0 6px 0; }
+
+html body .documento.documento .img-caption,
+html body .documento.documento .img-caption *,
+html body .documento.documento .img-source,
+html body .documento.documento .img-date,
+html body .documento.documento .table-source,
+html body .documento.documento .table-source *,
+html body .documento.documento .texto-comum .img-caption,
+html body .documento.documento .texto-comum .img-caption *,
+html body .documento.documento .texto-comum .table-source,
+html body .documento.documento .texto-comum .table-source *,
+html body .documento.documento.documento-simples .img-caption,
+html body .documento.documento.documento-simples .img-caption *,
+html body .documento.documento.documento-simples .table-source,
+html body .documento.documento.documento-simples .table-source * {
+  font-size: 8pt !important;
+}
+html body .documento.documento .table-source,
+html body .documento.documento .texto-comum .table-source {
+  display: block;
+  margin: 4px 0 0 0;
+  color: #475569 !important;
+  text-align: left !important;
+}
+html body .documento.documento .custom-table-figure { display: block; margin: 16px 0; }
+
+/* ---------- Listas (números e marcadores dentro da margem) ---------- */
+html body .documento.documento ol,
+html body .documento.documento ul {
+  display: block !important;
+  padding-left: 2.5em !important;
+  margin: 0.5em 0 !important;
+  list-style-position: outside !important;
+}
+html body .documento.documento ul { list-style-type: disc !important; }
+html body .documento.documento ol:not([type]),
+html body .documento.documento ol[type="1"] { list-style-type: decimal !important; }
+html body .documento.documento ol[type="a" s],
+html body .documento.documento ol.list-lower-alpha,
+html body .documento.documento ol[style*="lower-alpha"] { list-style-type: lower-alpha !important; }
+html body .documento.documento ol[type="A" s],
+html body .documento.documento ol.list-upper-alpha,
+html body .documento.documento ol[style*="upper-alpha"] { list-style-type: upper-alpha !important; }
+html body .documento.documento li { display: list-item !important; }
+/* O sumário é uma lista sem marcadores */
+html body .documento.documento ul.toc-list {
+  list-style: none !important;
+  padding-left: 0 !important;
+  margin: 0 !important;
+}
+html body .documento.documento ul.toc-list li { display: block !important; }
+
+/* Recuo de primeira linha: desde 19/11 vale para todos os documentos (bloco "Espaçamento", acima).
+   A classe documento-recuo ficou sem efeito próprio. */
+
+/* ---------- Quebra de página manual (botão "Quebra Pág." do editor) ---------- */
+html body .documento.documento .quebra-pagina {
+  display: block;
+  height: 0;
+  margin: 18px 0;
+  border-top: 2px dashed #94a3b8;
+}
+
+/* ---------- Números do sumário ----------
+   O número certo só existe no PDF do servidor (calculado na geração).
+   Na tela e no Ctrl+P aparece "–". */
+body:not(.pdf-servidor) .documento.documento .toc-page-num { font-size: 0 !important; }
+body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
+  content: "–";
+  font-size: 10pt;
+}
+
+/* ---------- Impressão (Ctrl+P) e PDF do servidor ---------- */
+@media print {
+  /* Margens da folha timbrada: o servidor desenha o cabeçalho e o rodapé nessas áreas. */
+  @page {
+    size: A4;
+    /* topo 30 e base 26 (folha timbrada); esquerda 30 e direita 20 (ABNT) */
+    margin: 30mm 20mm 26mm 30mm !important;
+    @bottom-right {
+      content: "Página " counter(page) " de " counter(pages);
+      font-family: "Calibri", "Carlito", sans-serif;
+      font-size: 9pt;
+      color: #475569;
+    }
+  }
+  /* Capa: sem cabeçalho e sem rodapé (conta na numeração). */
+  @page capa {
+    margin: 15mm !important;
+    @bottom-right { content: none; }
+  }
+  /* Nota introdutória: conta na numeração, mas não mostra o número. */
+  @page sem-numero {
+    @bottom-right { content: none; }
+  }
+
+  /* SAI, OS, CA e Planejamento: na tela o contêiner é flex (empurra a faixa para o pé).
+     Em flex e em position:absolute o Chrome não respeita as regras de quebra de página. */
+  html body .documento.documento.documento-simples {
+    display: block !important;
+    min-height: 0 !important;
+  }
+  body.pdf-servidor .documento.documento.documento-simples {
+    position: static !important;
+  }
+
+  /* RAI-F e NA-F usavam min-height: 100vh nas páginas: com as margens da folha timbrada,
+     isso passa da área útil (297 - 30 - 26 = 241 mm de altura; 210 - 30 - 20 = 160 mm de largura)
+     e gera página em branco. */
+  html body .documento.documento .page:not(.capa-page) {
+    min-height: 0 !important;
+  }
+  /* A moldura da nota introdutória (versões finais) continua ocupando a folha. */
+  html body .documento.documento #page-nota > div {
+    min-height: 236mm;
+  }
+
+  html body .documento.documento .capa-page { page: capa !important; }
+  html body .documento.documento #page-nota { page: sem-numero !important; }
+
+  /* Título não fica sozinho no fim da página; blocos curtos não se partem. */
+  html body .documento.documento h2,
+  html body .documento.documento h3,
+  html body .documento.documento .img-title,
+  html body .documento.documento .table-title,
+  /* faixas verdes de seção da SAI, OS, CA e Planejamento ("I. DESTINATÁRIO(S)" etc.) */
+  html body .documento.documento.documento-simples [class*="bg-[#14532d]"] {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  html body .documento.documento tr,
+  html body .documento.documento .custom-image-figure,
+  html body .documento.documento .matriz-container,
+  html body .documento.documento .rec-item,
+  html body .documento.documento .assinatura,
+  html body .documento.documento blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html body .documento.documento .quebra-pagina {
+    break-before: page;
+    page-break-before: always;
+    border: 0;
+    margin: 0;
+  }
+
+  /* Logotipo e faixa desenhados na própria prévia: só na tela.
+     No PDF do servidor a folha timbrada é desenhada em todas as páginas. */
+  html body .documento.documento .timbrado-tela { display: none !important; }
+}

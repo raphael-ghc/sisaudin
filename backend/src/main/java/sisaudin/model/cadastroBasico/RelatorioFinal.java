@@ -60,12 +60,12 @@ public class RelatorioFinal extends Documento {
     private String constatacoesTextoInicial;
 
     @OneToMany(mappedBy = "relatorioFinal", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("ordem ASC")
+    @OrderBy("ordem ASC, id ASC")
     @Builder.Default
     private java.util.List<RelatorioFinalInformacao> preliminares = new java.util.ArrayList<>();
 
     @OneToMany(mappedBy = "relatorioFinal", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("ordem ASC")
+    @OrderBy("ordem ASC, id ASC")
     @Builder.Default
     private java.util.List<RelatorioFinalConstatacao> constatacoes = new java.util.ArrayList<>();
 

@@ -17,6 +17,8 @@ import lombok.ToString;
 @AllArgsConstructor
 @Builder
 public class RelatorioPreliminarRecomendacao {
+    // Posição dentro da constatação (coluna nova em 24/11; vazia nas antigas, que seguem a ordem do id)
+    private Integer ordem;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

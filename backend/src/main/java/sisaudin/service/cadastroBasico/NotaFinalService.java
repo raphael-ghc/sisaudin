@@ -9,10 +9,14 @@ import sisaudin.model.cadastroBasico.*;
 import sisaudin.repository.cadastroBasico.GerenciaRepository;
 import sisaudin.repository.cadastroBasico.ItemTrabalhoRepository;
 import sisaudin.repository.cadastroBasico.NotaFinalRepository;
-import sisaudin.repository.cadastroBasico.RelatorioPreliminarRepository;
+import sisaudin.repository.cadastroBasico.NotaPreliminarRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -26,7 +30,10 @@ public class NotaFinalService {
     private NotaFinalRepository repository;
 
     @Autowired
-    private RelatorioPreliminarRepository preliminarRepository;
+    private NotaPreliminarRepository notaPreliminarRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private ItemTrabalhoRepository itemTrabalhoRepository;
@@ -39,48 +46,69 @@ public class NotaFinalService {
         if (existing.isPresent()) {
             return existing.get();
         }
-        return createFromRelatorioPreliminar(itemTrabalhoId);
+        return createFromNotaPreliminar(itemTrabalhoId);
     }
 
-    @org.springframework.transaction.annotation.Transactional
-    public NotaFinal createFromRelatorioPreliminar(Long itemTrabalhoId) {
+    /**
+     * Cria a NA-F do item a partir da NA-P do mesmo item (nunca de um RAI-P; correção de 24/11).
+     * Com NA-P: copia textos, itens (na ordem gravada), anexos de texto e gerências, e herda número e ano.
+     * Sem NA-P (criação com justificativa): nasce vazia, com o próximo número da sequência NA.
+     * Se o item já tem NA-F, devolve a existente.
+     */
+    public NotaFinal createFromNotaPreliminar(Long itemTrabalhoId) {
+        return numeroService.executarComNumeroReservado(() ->
+                new TransactionTemplate(transactionManager).execute(status -> {
+                    Optional<NotaFinal> existente = repository.findByItemTrabalho_Id(itemTrabalhoId);
+                    return existente.isPresent() ? existente.get() : criarParaItemTrabalho(itemTrabalhoId);
+                }));
+    }
+
+    private NotaFinal criarParaItemTrabalho(Long itemTrabalhoId) {
         ItemTrabalho itemTrabalho = itemTrabalhoRepository.findById(itemTrabalhoId)
                 .orElseThrow(() -> new RuntimeException("ItemTrabalho não encontrado: " + itemTrabalhoId));
 
         NotaFinal novaNota = NotaFinal.builder()
                 .itemTrabalho(itemTrabalho)
                 .build();
-                
-        // Clonar dados do relatório preliminar
-        Optional<RelatorioPreliminar> preliminarOpt = preliminarRepository.findByItemTrabalho_Id(itemTrabalhoId);
+
+        Optional<NotaPreliminar> preliminarOpt = notaPreliminarRepository.findByItemTrabalho_Id(itemTrabalhoId);
+        if (preliminarOpt.isEmpty() || preliminarOpt.get().getNumero() == null) {
+            Integer anoAtual = LocalDate.now().getYear();
+            novaNota.setAno(anoAtual);
+            novaNota.setNumero(numeroService.getNextAvailableNumber("NotaFinal", anoAtual, itemTrabalhoId));
+        }
         if (preliminarOpt.isPresent()) {
-            RelatorioPreliminar preliminar = preliminarOpt.get();
+            NotaPreliminar preliminar = preliminarOpt.get();
             novaNota.setIntroducao(preliminar.getIntroducao());
             novaNota.setConsideracoes(preliminar.getConsideracoes());
+            novaNota.setPreliminaresTextoInicial(preliminar.getPreliminaresTextoInicial());
+            novaNota.setConstatacoesTextoInicial(preliminar.getConstatacoesTextoInicial());
             novaNota.setDataInicial(preliminar.getDataInicial());
             novaNota.setDataFinal(preliminar.getDataFinal());
-            novaNota.setAno(preliminar.getAno());
-            novaNota.setNumero(preliminar.getNumero());
-
-            
+            if (preliminar.getNumero() != null) {
+                novaNota.setAno(preliminar.getAno());
+                novaNota.setNumero(preliminar.getNumero());
+            }
 
             if (preliminar.getGerenciasDestinatarias() != null) {
                 novaNota.getGerenciasDestinatarias().addAll(preliminar.getGerenciasDestinatarias());
             }
 
+            // As listas da NA-P já vêm na ordem gravada; a cópia guarda essa posição.
             if (preliminar.getPreliminares() != null) {
-                for (RelatorioPreliminarInformacao ip : preliminar.getPreliminares()) {
+                for (NotaPreliminarInformacao ip : preliminar.getPreliminares()) {
                     NotaFinalInformacao inf = NotaFinalInformacao.builder()
                             .titulo(ip.getTitulo())
                             .content(ip.getContent())
+                            .ordem(novaNota.getPreliminares().size())
                             .notaFinal(novaNota)
                             .build();
                     novaNota.getPreliminares().add(inf);
                 }
             }
-            
+
             if (preliminar.getConstatacoes() != null) {
-                for (RelatorioPreliminarConstatacao c : preliminar.getConstatacoes()) {
+                for (NotaPreliminarConstatacao c : preliminar.getConstatacoes()) {
                     NotaFinalConstatacao cf = NotaFinalConstatacao.builder()
                             .titulo(c.getTitulo())
                             .content(c.getContent())
@@ -88,11 +116,12 @@ public class NotaFinalService {
                             .resumoCriterio(c.getResumoCriterio())
                             .resumoCausa(c.getResumoCausa())
                             .resumoImpacto(c.getResumoImpacto())
+                            .ordem(novaNota.getConstatacoes().size())
                             .notaFinal(novaNota)
                             .build();
-                    
+
                     if (c.getRecomendacoes() != null) {
-                        for (RelatorioPreliminarRecomendacao r : c.getRecomendacoes()) {
+                        for (NotaPreliminarRecomendacao r : c.getRecomendacoes()) {
                             NotaFinalRecomendacao rf = NotaFinalRecomendacao.builder()
                                     .content(r.getContent())
                                     .dataLimite(r.getDataLimite())
@@ -107,6 +136,7 @@ public class NotaFinalService {
                                     .valorCustoBeneficio(r.getValorCustoBeneficio())
                                     .valorBrutoBeneficio(r.getValorBrutoBeneficio())
                                     .valorLiquidoBeneficio(r.getValorLiquidoBeneficio())
+                                    .ordem(cf.getRecomendacoes().size())
                                     .constatacao(cf)
                                     .build();
                             cf.getRecomendacoes().add(rf);
@@ -228,100 +258,53 @@ public class NotaFinalService {
         return repository.save(nota);
     }
 
+    // Mescla pelo id só dentro deste documento; a ordem é a posição na lista (ver MesclaItensDocumento).
     private void updateCollections(NotaFinal nota, NotaFinal dto) {
-        if (dto.getPreliminares() != null) {
-            nota.getPreliminares().removeIf(e -> e.getId() != null && dto.getPreliminares().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            int ordemPreliminar = 0;
-            for (NotaFinalInformacao incoming : dto.getPreliminares()) {
-                incoming.setOrdem(ordemPreliminar++);
-                if (incoming.getId() != null) {
-                    NotaFinalInformacao existing = nota.getPreliminares().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setNotaFinal(nota);
-                        nota.getPreliminares().add(incoming);
-                    }
-                } else {
-                    incoming.setNotaFinal(nota);
-                    nota.getPreliminares().add(incoming);
-                }
-            }
-        }
+        MesclaItensDocumento.mesclar(nota.getPreliminares(), dto.getPreliminares(),
+                NotaFinalInformacao::getId, i -> i.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setContent(origem.getContent());
+                },
+                i -> i.setNotaFinal(nota),
+                NotaFinalInformacao::setOrdem);
 
         if (dto.getConstatacoes() != null) {
-            nota.getConstatacoes().removeIf(e -> e.getId() != null && dto.getConstatacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            int ordemConstatacao = 0;
-            for (NotaFinalConstatacao incoming : dto.getConstatacoes()) {
-                incoming.setOrdem(ordemConstatacao++);
-                if (incoming.getId() != null) {
-                    NotaFinalConstatacao existing = nota.getConstatacoes().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setResumoFato(incoming.getResumoFato());
-                        existing.setResumoCriterio(incoming.getResumoCriterio());
-                        existing.setResumoCausa(incoming.getResumoCausa());
-                        existing.setResumoImpacto(incoming.getResumoImpacto());
-                        existing.setOrdem(incoming.getOrdem());
-                        updateRecomendacoes(existing, incoming);
-                    } else {
-                        incoming.setNotaFinal(nota);
-                        if (incoming.getRecomendacoes() != null) {
-                            for (NotaFinalRecomendacao r : incoming.getRecomendacoes()) {
-                                r.setConstatacao(incoming);
-                                if (r.getReportes() != null) {
-                                    for (NotaFinalRecomendacaoReporte rep : r.getReportes()) {
-                                        rep.setRecomendacao(r);
-                                    }
-                                }
-                            }
-                        }
-                        nota.getConstatacoes().add(incoming);
-                    }
-                } else {
-                    incoming.setNotaFinal(nota);
-                    if (incoming.getRecomendacoes() != null) {
-                        for (NotaFinalRecomendacao r : incoming.getRecomendacoes()) {
-                            r.setConstatacao(incoming);
-                            if (r.getReportes() != null) {
-                                for (NotaFinalRecomendacaoReporte rep : r.getReportes()) {
-                                    rep.setRecomendacao(r);
-                                }
-                            }
-                        }
-                    }
-                    nota.getConstatacoes().add(incoming);
+            Map<Long, NotaFinalRecomendacao> recomendacoesDoDocumento = new HashMap<>();
+            for (NotaFinalConstatacao c : nota.getConstatacoes()) {
+                for (NotaFinalRecomendacao r : c.getRecomendacoes()) {
+                    if (r.getId() != null) recomendacoesDoDocumento.put(r.getId(), r);
                 }
             }
+            MesclaItensDocumento.mesclar(nota.getConstatacoes(), dto.getConstatacoes(),
+                    NotaFinalConstatacao::getId, c -> c.setId(null), null,
+                    (destino, origem) -> {
+                        destino.setTitulo(origem.getTitulo());
+                        destino.setContent(origem.getContent());
+                        destino.setResumoFato(origem.getResumoFato());
+                        destino.setResumoCriterio(origem.getResumoCriterio());
+                        destino.setResumoCausa(origem.getResumoCausa());
+                        destino.setResumoImpacto(origem.getResumoImpacto());
+                        mesclarRecomendacoes(destino, origem.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    c -> {
+                        c.setNotaFinal(nota);
+                        mesclarRecomendacoes(c, c.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    NotaFinalConstatacao::setOrdem);
         }
-        
-        if (dto.getAnexosFinais() != null) {
-            nota.getAnexosFinais().removeIf(e -> e.getId() != null && dto.getAnexosFinais().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (AnexoNotaFinal incoming : dto.getAnexosFinais()) {
-                if (incoming.getId() != null) {
-                    AnexoNotaFinal existing = nota.getAnexosFinais().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setTipo(incoming.getTipo());
-                        existing.setOrientacao(incoming.getOrientacao());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setNotaFinal(nota);
-                        nota.getAnexosFinais().add(incoming);
-                    }
-                } else {
-                    incoming.setNotaFinal(nota);
-                    nota.getAnexosFinais().add(incoming);
-                }
-            }
-        }
+
+        MesclaItensDocumento.mesclar(nota.getAnexosFinais(), dto.getAnexosFinais(),
+                AnexoNotaFinal::getId, a -> a.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setTipo(origem.getTipo());
+                    destino.setOrientacao(origem.getOrientacao());
+                    destino.setContent(origem.getContent());
+                },
+                a -> a.setNotaFinal(nota),
+                (a, posicao) -> a.setOrdem(posicao + 1));
+
         updateGerenciasDestinatarias(nota, dto);
     }
 
@@ -336,72 +319,53 @@ public class NotaFinalService {
         }
     }
 
-    private void updateRecomendacoes(NotaFinalConstatacao existing, NotaFinalConstatacao incoming) {
-        if (incoming.getRecomendacoes() != null) {
-            existing.getRecomendacoes().removeIf(e -> e.getId() != null && incoming.getRecomendacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (NotaFinalRecomendacao incRec : incoming.getRecomendacoes()) {
-                if (incRec.getId() != null) {
-                    NotaFinalRecomendacao exRec = existing.getRecomendacoes().stream()
-                            .filter(r -> incRec.getId().equals(r.getId())).findFirst().orElse(null);
-                    if (exRec != null) {
-                        exRec.setContent(incRec.getContent());
-                        exRec.setDataLimite(incRec.getDataLimite());
-                        exRec.setNivelRisco(incRec.getNivelRisco());
-                        exRec.setGerencia(incRec.getGerencia());
-                        exRec.setTipoBeneficio(incRec.getTipoBeneficio());
-                        exRec.setDetalheBeneficio(incRec.getDetalheBeneficio());
-                        exRec.setStatusBeneficio(incRec.getStatusBeneficio());
-                        exRec.setAnoImplementacao(incRec.getAnoImplementacao());
-                        exRec.setDescricaoBeneficioRealizado(incRec.getDescricaoBeneficioRealizado());
-                        exRec.setDescricaoCustoBeneficio(incRec.getDescricaoCustoBeneficio());
-                        exRec.setValorCustoBeneficio(incRec.getValorCustoBeneficio());
-                        exRec.setValorBrutoBeneficio(incRec.getValorBrutoBeneficio());
-                        exRec.setValorLiquidoBeneficio(incRec.getValorLiquidoBeneficio());
-                        updateReportes(exRec, incRec);
+    /**
+     * Recomendação com id de outra constatação do mesmo documento é movida (mantém o id e os reportes);
+     * id de fora do documento vira recomendação nova.
+     */
+    private void mesclarRecomendacoes(NotaFinalConstatacao constatacao,
+                                      List<NotaFinalRecomendacao> recebidas,
+                                      Map<Long, NotaFinalRecomendacao> recomendacoesDoDocumento) {
+        MesclaItensDocumento.mesclar(constatacao.getRecomendacoes(), recebidas,
+                NotaFinalRecomendacao::getId, r -> r.setId(null), recomendacoesDoDocumento::get,
+                (destino, origem) -> {
+                    destino.setContent(origem.getContent());
+                    destino.setDataLimite(origem.getDataLimite());
+                    destino.setNivelRisco(origem.getNivelRisco());
+                    destino.setGerencia(origem.getGerencia());
+                    destino.setTipoBeneficio(origem.getTipoBeneficio());
+                    destino.setDetalheBeneficio(origem.getDetalheBeneficio());
+                    destino.setStatusBeneficio(origem.getStatusBeneficio());
+                    destino.setAnoImplementacao(origem.getAnoImplementacao());
+                    destino.setDescricaoBeneficioRealizado(origem.getDescricaoBeneficioRealizado());
+                    destino.setDescricaoCustoBeneficio(origem.getDescricaoCustoBeneficio());
+                    destino.setValorCustoBeneficio(origem.getValorCustoBeneficio());
+                    destino.setValorBrutoBeneficio(origem.getValorBrutoBeneficio());
+                    destino.setValorLiquidoBeneficio(origem.getValorLiquidoBeneficio());
+                    mesclarReportes(destino, origem.getReportes());
+                },
+                r -> {
+                    if (r.getConstatacao() != null) {
+                        MesclaItensDocumento.tirarDoPaiAnterior(r.getConstatacao().getRecomendacoes(), r, constatacao.getRecomendacoes());
                     } else {
-                        incRec.setConstatacao(existing);
-                        if (incRec.getReportes() != null) {
-                            for (NotaFinalRecomendacaoReporte rep : incRec.getReportes()) {
-                                rep.setRecomendacao(incRec);
-                            }
-                        }
-                        existing.getRecomendacoes().add(incRec);
+                        mesclarReportes(r, r.getReportes()); // recomendação nova: reportes novos também
                     }
-                } else {
-                    incRec.setConstatacao(existing);
-                    if (incRec.getReportes() != null) {
-                        for (NotaFinalRecomendacaoReporte rep : incRec.getReportes()) {
-                            rep.setRecomendacao(incRec);
-                        }
-                    }
-                    existing.getRecomendacoes().add(incRec);
-                }
-            }
-        }
+                    r.setConstatacao(constatacao);
+                },
+                NotaFinalRecomendacao::setOrdem);
     }
 
-    private void updateReportes(NotaFinalRecomendacao existing, NotaFinalRecomendacao incoming) {
-        if (incoming.getReportes() != null) {
-            existing.getReportes().removeIf(e -> e.getId() != null && incoming.getReportes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (NotaFinalRecomendacaoReporte incRep : incoming.getReportes()) {
-                if (incRep.getId() != null) {
-                    NotaFinalRecomendacaoReporte exRep = existing.getReportes().stream()
-                            .filter(r -> incRep.getId().equals(r.getId())).findFirst().orElse(null);
-                    if (exRep != null) {
-                        exRep.setTipo(incRep.getTipo());
-                        exRep.setDataHora(incRep.getDataHora());
-                        exRep.setGerencia(incRep.getGerencia());
-                        exRep.setResponsavel(incRep.getResponsavel());
-                        exRep.setContent(incRep.getContent());
-                    } else {
-                        incRep.setRecomendacao(existing);
-                        existing.getReportes().add(incRep);
-                    }
-                } else {
-                    incRep.setRecomendacao(existing);
-                    existing.getReportes().add(incRep);
-                }
-            }
-        }
+    private void mesclarReportes(NotaFinalRecomendacao recomendacao, List<NotaFinalRecomendacaoReporte> recebidos) {
+        MesclaItensDocumento.mesclar(recomendacao.getReportes(), recebidos,
+                NotaFinalRecomendacaoReporte::getId, rep -> rep.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTipo(origem.getTipo());
+                    destino.setDataHora(origem.getDataHora());
+                    destino.setGerencia(origem.getGerencia());
+                    destino.setResponsavel(origem.getResponsavel());
+                    destino.setContent(origem.getContent());
+                },
+                rep -> rep.setRecomendacao(recomendacao),
+                (rep, posicao) -> { }); // reporte não tem ordem: segue a data/hora
     }
 }

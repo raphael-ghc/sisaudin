@@ -28,6 +28,6 @@ public class Comunicacao extends Documento {
 
     private java.time.LocalDate dataEmissao;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String orientacoesGerais;
 }

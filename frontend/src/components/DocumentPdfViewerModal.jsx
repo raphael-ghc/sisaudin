@@ -1,6 +1,7 @@
 import React from 'react';
-import { FileText, Printer, ExternalLink, X, Download } from 'lucide-react';
-import { openPdfInNativeViewer, downloadNativePdf } from '../utils/pdfUtils';
+import { FileText, Printer, ExternalLink, X } from 'lucide-react';
+// Os botões "Visualizar PDF" e "Baixar PDF" (html2pdf, que transformava a página em imagem)
+// foram retirados em 18/11/2026: o PDF oficial é o "Gerar PDF no Servidor" de cada tela.
 
 export default function DocumentPdfViewerModal({
   isOpen,
@@ -12,14 +13,6 @@ export default function DocumentPdfViewerModal({
 
   const handlePrint = () => {
     window.print();
-  };
-
-  const handleOpenNativePdf = () => {
-    openPdfInNativeViewer('pdf-viewer-content', docTitle);
-  };
-
-  const handleDownloadNativePdf = () => {
-    downloadNativePdf('pdf-viewer-content', docTitle);
   };
 
   const handleOpenInNewWindow = () => {
@@ -103,26 +96,6 @@ export default function DocumentPdfViewerModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Botão de Visualizar no Leitor Nativo de PDF do Navegador (como no print) */}
-          <button
-            onClick={handleOpenNativePdf}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition-colors shadow-sm"
-            title="Abre o documento em arquivo PDF numa nova janela com controles do navegador (download, zoom, páginas)"
-          >
-            <FileText size={16} />
-            <span>Visualizar PDF</span>
-          </button>
-
-          {/* Botão de Download Imediato do PDF */}
-          <button
-            onClick={handleDownloadNativePdf}
-            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition-colors shadow-sm"
-            title="Fazer download imediato do arquivo em formato .pdf"
-          >
-            <Download size={16} />
-            <span className="hidden md:inline">Baixar PDF</span>
-          </button>
-
           {/* Botão de Imprimir */}
           <button
             onClick={handlePrint}

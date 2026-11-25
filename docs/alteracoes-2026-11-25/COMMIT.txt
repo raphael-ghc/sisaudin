@@ -1,0 +1,66 @@
+Versão 2026.11.2: PDF na folha timbrada, ABNT, imagens, arrasto e NA-F
+
+Sobre a 2026.11.1.0.2. Entregas de 18/11, 19/11, 24/11 e 25/11 (ramo
+patch-pdf-documentos; vai para o main depois de aprovado na homologação).
+
+PDF dos documentos (18/11)
+- "Gerar PDF no Servidor" é o PDF oficial: a tela manda o HTML da prévia
+  com todo o CSS da página (utils/documentoPdf.js); o PdfGeneratorService
+  renderiza com o Playwright e desenha a folha timbrada com o PDFBox
+  (capa sem ela), "Página X de Y", "Versão Preliminar" nas preliminares e
+  o sumário com as páginas reais (ligado pelo href="#id").
+- Tamanhos, listas, quebras e margens (30/20/26/30 mm) em
+  styles/documento.css; botões "Título/Fonte Tab." e "Quebra Pág." no
+  editor. Removido o PDF por imagem (pdfUtils.js, Visualizar/Baixar PDF).
+- RAI-P: prévia em janela separada (components/JanelaDocumento.jsx) com
+  "Prévia paginada".
+
+Espaçamento, anexos e imagens (19/11)
+- ABNT: espaço simples, 1,5 linha entre parágrafos, recuo 1,25 cm,
+  citação a 4 cm, títulos "1 INTRODUÇÃO" (documento.css e
+  RichTextEditor.jsx).
+- Rótulos "Constatação 01"/"Recomendação 01"; recomendação com o texto
+  em cima; "+ Papel de trabalho"; anexo PDF/Word/Excel só listado;
+  anexos adicionais da Nota Técnica no documento.
+- Imagens dos textos gravadas como arquivo: POST /api/imagens
+  (uploads/imagens/{sha256}.ext, leitura liberada no SecurityConfig);
+  ImagensDocumentoMigration converte os base64 na subida; 3 colunas
+  TEXT -> LONGTEXT.
+
+Arrasto, ordem e NA-F (24/11)
+- MesclaItensDocumento: nas listas do RAI-P, RAI-F, NA-P e NA-F, id que
+  não é daquela lista vira item novo (o arrasto entre informação e
+  constatação gravava por cima de item de outro relatório); recomendação
+  movida entre constatações do mesmo documento mantém id e reportes.
+- Ordem gravada em todas as listas e lida por "ordem, id"; coluna nova
+  relatorio_recomendacao.ordem.
+- Telas: item arrastado vai com id provisório; aviso ao levar constatação
+  com recomendações para as informações.
+- NA-F criada a partir da NA-P (número, ano, textos, itens, anexos e
+  gerências); sem NA-P, vazia com número próprio; nunca do RAI-P.
+
+Correções de 25/11 (só front)
+- Palavras longas quebradas dentro da margem; quadros do Anexo A não
+  saem mais da página (documento.css).
+- Prévia "Lado a Lado" não corta mais a folha à esquerda (todas as telas).
+- Capa do RAI/REAI Final igual à do Preliminar.
+- Comunicação de Auditoria sem o recuo extra de 15 mm no PDF (ficava com
+  45 mm à esquerda).
+- RAI-P: barra do alto quebra em duas linhas; o botão "Janela" ficava
+  fora da tela em monitores de até ~1600 px.
+- Planejamento: questões reordenadas pelos botões ↑ ↓, sem arrastar.
+  Reaplicação do commit 0d697c9, que estava só no ramo
+  patch-18-11-26-Questoes_Planejamento e não entrou na tag v202611.1.0.2.
+
+Banco (ddl-auto=update + conversão na subida): 1 coluna nova
+(relatorio_recomendacao.ordem; 2 se faltar nota_preliminar_recomendacao.
+ordem), 3 colunas TEXT -> LONGTEXT e 2 etapas de ImagensDocumentoMigration
+em sisaudin_migracao. Backup do banco e de uploads antes.
+
+Servidor: backend (JAR) e front (dist) juntos; Chromium do Playwright e
+fonte Calibri/Carlito no servidor. Voltar exige restaurar o banco se havia
+imagens em base64.
+
+Notas: docs/alteracoes-2026-11-18/, -11-19/, -11-24/ e -11-25/
+(CHECKLIST-2026.11.2.html). Testes: PDF-01 a PDF-18, ARR-01 a ARR-04 e
+ROT-02 em docs/alteracoes-2026-10-27/TESTES-SISTEMA.html.

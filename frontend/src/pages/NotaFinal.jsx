@@ -21,6 +21,7 @@ import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import { useAppContext } from '../contexts/AppContext';
+import { gerarPdfServidor } from '../utils/documentoPdf';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -406,111 +407,22 @@ export default function NotaFinal() {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const handleGerarPdfServidor = async () => {
-      const previewEl = document.getElementById('document-preview-container');
-      if (!previewEl) {
-        toast.error('Erro: visualiza\u00e7\u00e3o n\u00e3o encontrada.');
-        return;
-      }
-      setIsGeneratingPdf(true);
-      try {
-        const clone = previewEl.cloneNode(true);
-        const images = clone.querySelectorAll('img');
-        
-        const convertImageToBase64 = async (imgEl) => {
-            try {
-                if (imgEl.src.startsWith('data:')) return;
-                
-                const response = await fetch(imgEl.src);
-                const blob = await response.blob();
-                
-                return new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        imgEl.src = reader.result;
-                        resolve();
-                    };
-                    reader.onerror = resolve;
-                    reader.readAsDataURL(blob);
-                });
-            } catch (e) {
-                console.error('Failed to convert image to base64:', e);
-            }
-        };
-        
-        const imagePromises = Array.from(images).map(convertImageToBase64);
-        await Promise.all(imagePromises);
-        const htmlContent = `
-          <!DOCTYPE html>
-          <html>
-          <head>
-            <meta charset="utf-8">
-            <title>Relat\u00f3rio Final</title>
-            <style>
-               body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #2d3748; font-size: 10pt; line-height: 1.5; }
-               .page { margin-bottom: 20px; page-break-after: always; position: relative; }
-               .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #00767d; padding-bottom: 10px; }
-               .header img { max-width: 100%; height: auto; }
-               .footer { position: absolute; bottom: 0; left: 0; width: 100%; text-align: center; font-size: 8pt; color: #718096; border-top: 1px solid #e2e8f0; padding-top: 5px; }
-               .title { font-size: 14pt; font-weight: bold; color: #00767d; margin-bottom: 15px; text-align: center; }
-               .section-title { font-size: 12pt; font-weight: bold; color: #00767d; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
-               .text-content { text-align: justify; margin-bottom: 15px; }
-               .bold { font-weight: bold; }
-               .italic { font-style: italic; }
-               table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-               th, td { border: 1px solid #cbd5e0; padding: 8px; text-align: left; font-size: 9pt; }
-               th { background-color: #f7fafc; font-weight: bold; color: #4a5568; }
-               .action-plan-table th { background-color: #00767d; color: white; border: 1px solid #00767d; }
-               .matriz-table th { background-color: #00767d; color: white; border: 1px solid #00767d; }
-               .matriz-text { font-size: 9pt; text-align: justify; line-height: 1.3; }
-               .box-fato { border-left: 3px solid #00767d; padding-left: 10px; margin-bottom: 10px; } 
-               .box-fato .matriz-header { color: #00767d; border-bottom: 1px solid #00767d; font-weight: bold; margin-bottom: 5px; } 
-               .box-criterio { border-left: 3px solid #00767d; padding-left: 10px; margin-bottom: 10px; } 
-               .box-criterio .matriz-header { color: #00767d; border-bottom: 1px solid #00767d; font-weight: bold; margin-bottom: 5px; } 
-               .box-causa { border-left: 3px solid #00767d; padding-left: 10px; margin-bottom: 10px; } 
-               .box-causa .matriz-header { color: #00767d; border-bottom: 1px solid #00767d; font-weight: bold; margin-bottom: 5px; } 
-               .box-impacto { border-left: 3px solid #00767d; padding-left: 10px; margin-bottom: 10px; } 
-               .box-impacto .matriz-header { color: #00767d; border-bottom: 1px solid #00767d; font-weight: bold; margin-bottom: 5px; }
-               .tabela-capa td { border: none !important; padding: 4px 0 !important; }
-               .rec-block { background-color: #f7fafc; border: 1px solid #cbd5e0; border-left: 4px solid #84c9bd; border-radius: 4px; padding: 10px 15px; margin-top: 10px; margin-bottom: 15px; }
-               .rec-gerencia { font-weight: bold; color: #00767d; text-transform: uppercase; font-size: 9pt; margin-bottom: 10px; border-bottom: 1px dashed #cbd5e0; padding-bottom: 5px; }
-               .rec-item { margin-bottom: 12px; font-size: 9.5pt; text-align: justify; }
-               .rec-item:last-child { margin-bottom: 0; }
-               .rec-meta { display: flex; gap: 20px; margin-top: 6px; font-size: 8.5pt; color: #4a5568; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .rec-beneficio-inline { margin-top: 6px; font-size: 8.5pt; color: #2d3748; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .badge-risco { padding: 2px 6px; border-radius: 4px; font-weight: bold; color: white; font-size: 8pt; text-transform: uppercase; }
-               .bg-critico { background-color: #742a2a; }
-               .bg-alto { background-color: #e53e3e; }
-               .bg-medio { background-color: #dd6b20; }
-               .bg-baixo { background-color: #3182ce; }
-               .beneficio-tag { background-color: #e6fffa; color: #234e52; border: 1px solid #b2f5ea; padding: 1px 4px; border-radius: 3px; font-size: 7.5pt; font-weight: bold; }
-               @page { size: A4 portrait; margin: 10mm; }
-               @page landscape_page { size: A4 landscape; margin: 10mm; }
-               .landscape-page { page: landscape_page; page-break-before: always; }
-               .texto-comum p, .editor-content p { text-indent: 1.25cm; }
-            </style>
-          </head>
-          <body>
-            ${clone.outerHTML}
-          </body>
-          </html>
-        `;
-        const response = await api.post('/pdf/gerar', { html: htmlContent, docName: codRelatorioStr, docVersion: 'Vers\u00e3o Final' }, { responseType: 'blob' });
-        const blob = new Blob([response.data], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${codRelatorioStr.replace(/\//g, '_').replace(/ /g, '_')}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-        toast.success("PDF gerado com sucesso no servidor!");
-      } catch (err) {
-        console.error(err);
-        toast.error("Erro ao gerar PDF no servidor.");
-      } finally {
-        setIsGeneratingPdf(false);
-      }
+    // PDF oficial (padrão de 18/11/2026): CSS da página + folha timbrada desenhada no servidor.
+    setIsGeneratingPdf(true);
+    try {
+      await gerarPdfServidor({
+        elemento: 'document-preview-container',
+        comSumario: true,
+        rodapeEsquerda: '',
+        nomeArquivo: codRelatorioStr,
+      });
+      toast.success('PDF gerado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      toast.error('Erro ao gerar o PDF no servidor.');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   };
 
   const [autoSaveStatus, setAutoSaveStatus] = useState('idle');
@@ -1314,6 +1226,11 @@ export default function NotaFinal() {
         setAnexosFinais(newList);
       }
     } 
+    else if (sourceType === 'constatacao' && targetType === 'preliminar' && (draggedItem.recomendacoes || []).length > 0 &&
+      !window.confirm(`Esta constatação tem ${draggedItem.recomendacoes.length} recomendação(ões). Ao virar informação, elas serão excluídas. Continuar?`)) {
+      setDraggedItemInfo(null);
+      return;
+    }
     else {
       if (sourceType === 'preliminar') {
         const newSource = [...preliminares];
@@ -1325,7 +1242,10 @@ export default function NotaFinal() {
         setConstatacoes(newSource);
       }
 
-      let newItem = { ...draggedItem };
+      // Vai para a outra tabela como item novo: o id antigo é da outra tabela e, enviado, gravava
+      // por cima do item de outro documento que tem esse id (correção de 24/11).
+      let newItem = { ...draggedItem, id: Date.now() };
+      if (targetType === 'preliminar') delete newItem.recomendacoes;
       if (targetType === 'constatacao' && !newItem.recomendacoes) {
         newItem.recomendacoes = [];
       }
@@ -1871,7 +1791,7 @@ export default function NotaFinal() {
 
             <section className="mb-10">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-900 pb-3">
-                <h2 className="text-xl font-bold text-blue-900">3. INFORMAÇÕES PRELIMINARES</h2>
+                <h2 className="text-xl font-bold text-blue-900">3 INFORMAÇÕES PRELIMINARES</h2>
                 <button onClick={adicionarInformacaoPreliminar} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium shadow-sm text-sm">
                   + Adicionar Informação Preliminar
                 </button>
@@ -1925,7 +1845,7 @@ export default function NotaFinal() {
                           />
                         </div>
                         <RichTextEditor readOnly={isReadOnly}
-                          title={`3.${index + 1} - Informação Preliminar`}
+                          title={`Informação ${String(index + 1).padStart(2, '0')}`}
                           initialContent={item.content}
                           onChange={(content) => atualizarPreliminar(item.id, content)}
                           onSave={(content) => handleAutoSave(`Preliminar ${item.id}`, content)}
@@ -1943,7 +1863,7 @@ export default function NotaFinal() {
 
             <section className="mb-10">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-900 pb-3">
-                <h2 className="text-xl font-bold text-blue-900">4. CONSTATAÇÕES E RECOMENDAÇÕES</h2>
+                <h2 className="text-xl font-bold text-blue-900">4 CONSTATAÇÕES E RECOMENDAÇÕES</h2>
                 <button onClick={adicionarConstatacao} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium shadow-sm text-sm">
                   + Adicionar Constatação
                 </button>
@@ -1997,7 +1917,7 @@ export default function NotaFinal() {
                           />
                         </div>
                         <RichTextEditor readOnly={isReadOnly}
-                          title={`4.${index + 1} - Constatação`}
+                          title={`Constatação ${String(index + 1).padStart(2, '0')}`}
                           initialContent={item.content}
                           onChange={(content) => atualizarConstatacao(item.id, 'content', content)}
                           onSave={(content) => handleAutoSave(`RelatorioPreliminarConstatacao ${item.id}`, content)}
@@ -2060,11 +1980,21 @@ export default function NotaFinal() {
 
                                 {collapsedRecomendacoes[rec.id] ? (
                                   <div className="flex items-center py-2 px-4 cursor-pointer" onClick={() => toggleRecomendacao(rec.id)}>
-                                    <span className="font-bold text-indigo-900 ml-2">Recomendação 4.{index + 1}.{recIndex + 1}</span>
+                                    <span className="font-bold text-indigo-900 ml-2">Recomendação {String(recIndex + 1).padStart(2, '0')}</span>
                                     <span className="text-gray-500 text-sm ml-2 italic">- Clique para expandir</span>
                                   </div>
                                 ) : (
                                   <>
+                                    <RichTextEditor readOnly={isReadOnly}
+                                      title={`Recomendação ${String(recIndex + 1).padStart(2, '0')}`}
+                                      initialContent={rec.content}
+                                      onChange={(content) => atualizarRecomendacao(item.id, rec.id, 'content', content)}
+                                      onSave={(content) => handleAutoSave(`Rec ${rec.id}`, content)}
+                                      onRemove={() => excluirRecomendacao(item.id, rec.id)}
+                                      onFocus={() => setActiveSectionId(`recomendacao-${rec.id}`)}
+                                      globalCollapseAction={globalCollapseAction}
+                                      renderAttachments={() => <FileAttachmentManager files={getAnexosBySecao(`Recomendação 4.${index + 1}.${recIndex + 1}`)} onUpload={(file) => handleUploadAnexo(file, `Recomendação 4.${index + 1}.${recIndex + 1}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />}
+                                    />
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
                                       <div>
                                         <label className="block text-xs font-semibold text-gray-600 mb-1">Data Limite</label>
@@ -2159,16 +2089,6 @@ export default function NotaFinal() {
                                         )}
                                       </div>
                                     )}
-                                    <RichTextEditor readOnly={isReadOnly}
-                                      title={`Recomendação 4.${index + 1}.${recIndex + 1}`}
-                                      initialContent={rec.content}
-                                      onChange={(content) => atualizarRecomendacao(item.id, rec.id, 'content', content)}
-                                      onSave={(content) => handleAutoSave(`Rec ${rec.id}`, content)}
-                                      onRemove={() => excluirRecomendacao(item.id, rec.id)}
-                                      onFocus={() => setActiveSectionId(`recomendacao-${rec.id}`)}
-                                      globalCollapseAction={globalCollapseAction}
-                                      renderAttachments={() => <FileAttachmentManager files={getAnexosBySecao(`Recomendação 4.${index + 1}.${recIndex + 1}`)} onUpload={(file) => handleUploadAnexo(file, `Recomendação 4.${index + 1}.${recIndex + 1}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />}
-                                    />
 
                                     <div className="mt-4 border-t border-indigo-100 pt-4">
                                       <div 
@@ -2316,7 +2236,7 @@ export default function NotaFinal() {
 
             <section className="mb-10">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-900 pb-3">
-                <h2 className="text-xl font-bold text-blue-900">6. ANEXO A: PLANO DE AÇÃO</h2>
+                <h2 className="text-xl font-bold text-blue-900">6 ANEXO A: PLANO DE AÇÃO</h2>
               </div>
               <div className="bg-white border border-gray-200 rounded-xl p-6 text-center shadow-sm">
                 <p className="text-gray-500 font-medium">O Plano de Ação é gerado automaticamente com base nas Constatações registradas.</p>
@@ -2326,7 +2246,7 @@ export default function NotaFinal() {
 
             <section className="mb-10">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-2 border-blue-900 pb-3">
-                <h2 className="text-xl font-bold text-blue-900">7. ANEXOS (ADICIONAIS)</h2>
+                <h2 className="text-xl font-bold text-blue-900">7 ANEXOS (ADICIONAIS)</h2>
                 <button onClick={adicionarAnexoFinal} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium shadow-sm text-sm">
                   + Novo Anexo
                 </button>
@@ -2421,12 +2341,12 @@ export default function NotaFinal() {
                                 onSave={(content) => handleAutoSave(`AnexoFinal ${item.id}`, content)}
                                 onFocus={() => setActiveSectionId(`anexo-final-${item.id}`)}
                                 globalCollapseAction={globalCollapseAction}
-                                renderAttachments={() => <FileAttachmentManager files={getAnexosBySecao(`Anexo ${String.fromCharCode(66 + index)}`)} onUpload={(file) => handleUploadAnexo(file, `Anexo ${String.fromCharCode(66 + index)}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />}
+                                renderAttachments={() => <FileAttachmentManager rotulo="Anexos" files={getAnexosBySecao(`Anexo ${String.fromCharCode(66 + index)}`)} onUpload={(file) => handleUploadAnexo(file, `Anexo ${String.fromCharCode(66 + index)}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />}
                               />
                             ) : (
                               <div className="p-4 border border-dashed border-gray-300 rounded-lg bg-gray-50">
                                 <h4 className="font-semibold text-gray-700 mb-2">Anexar Arquivo para o Anexo {String.fromCharCode(66 + index)}</h4>
-                                <FileAttachmentManager files={getAnexosBySecao(`Anexo ${String.fromCharCode(66 + index)}`)} onUpload={(file) => handleUploadAnexo(file, `Anexo ${String.fromCharCode(66 + index)}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />
+                                <FileAttachmentManager rotulo="Anexos" files={getAnexosBySecao(`Anexo ${String.fromCharCode(66 + index)}`)} onUpload={(file) => handleUploadAnexo(file, `Anexo ${String.fromCharCode(66 + index)}`)} onDelete={handleDeleteAnexo} globalCollapseAction={globalCollapseAction} />
                               </div>
                             )}
                           </div>
@@ -2585,7 +2505,7 @@ export default function NotaFinal() {
             }
           `}</style>
           
-          <div id="document-preview-container" className="preview-container">
+          <div id="document-preview-container" className="preview-container documento documento-recuo">
             {/* 
               NOTA: O código customizado em JS (print-only-page-numbers) que calculava o 
               position: absolute foi REMOVIDO para que o navegador lide nativamente com 
@@ -2665,27 +2585,27 @@ export default function NotaFinal() {
                 <h2 className="center-title">Sumário</h2> 
                 <div>
                   <ul className="toc-list">
-                    <li className="toc-item"><a href="#preview-intro" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">1. INTRODUÇÃO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-intro'] || 4}</span></a></li>
-                    <li className="toc-item"><a href="#preview-plan" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2. PLANEJAMENTO DA AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan'] || 4}</span></a></li>
-                    {planejamento.objetivo && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-objetivo" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.1. OBJETIVO DA AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-objetivo'] || 4}</span></a></li>}
-                    {planejamento.riscos && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-riscos" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.2. RISCOS ENVOLVIDOS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-riscos'] || 4}</span></a></li>}
-                    {planejamento.escopo && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-escopo" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.3. ESCOPO DE AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-escopo'] || 4}</span></a></li>}
-                    {planejamento.limitacoes && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-limitacoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.4. LIMITAÇÕES DE ESCOPO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-limitacoes'] || 4}</span></a></li>}
-                    {planejamento.criterios && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-criterios" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.5. CRITÉRIOS LEGAIS DE REFERÊNCIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-criterios'] || 4}</span></a></li>}
-                    {planejamento.procedimentos && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-procedimentos" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.6. PRINCIPAIS PROCEDIMENTOS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-procedimentos'] || 4}</span></a></li>}
-                    {planejamento.amostra && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-amostra" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.7. SELEÇÃO DA AMOSTRA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-amostra'] || 4}</span></a></li>}
-                    <li className="toc-item"><a href="#preview-preliminares" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">3. INFORMAÇÕES PRELIMINARES</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-preliminares'] || 5}</span></a></li>
+                    <li className="toc-item"><a href="#preview-intro" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">1 INTRODUÇÃO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-intro'] || 4}</span></a></li>
+                    <li className="toc-item"><a href="#preview-plan" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2 PLANEJAMENTO DA AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan'] || 4}</span></a></li>
+                    {planejamento.objetivo && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-objetivo" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.1 OBJETIVO DA AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-objetivo'] || 4}</span></a></li>}
+                    {planejamento.riscos && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-riscos" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.2 RISCOS ENVOLVIDOS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-riscos'] || 4}</span></a></li>}
+                    {planejamento.escopo && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-escopo" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.3 ESCOPO DE AUDITORIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-escopo'] || 4}</span></a></li>}
+                    {planejamento.limitacoes && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-limitacoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.4 LIMITAÇÕES DE ESCOPO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-limitacoes'] || 4}</span></a></li>}
+                    {planejamento.criterios && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-criterios" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.5 CRITÉRIOS LEGAIS E DE REFERÊNCIA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-criterios'] || 4}</span></a></li>}
+                    {planejamento.procedimentos && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-procedimentos" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.6 PRINCIPAIS PROCEDIMENTOS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-procedimentos'] || 4}</span></a></li>}
+                    {planejamento.amostra && <li className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href="#preview-plan-amostra" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">2.7 SELEÇÃO DA AMOSTRA</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-plan-amostra'] || 4}</span></a></li>}
+                    <li className="toc-item"><a href="#preview-preliminares" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">3 INFORMAÇÕES PRELIMINARES</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-preliminares'] || 5}</span></a></li>
                     {preliminares.map((p, i) => (
                       <li key={p.id} className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href={`#preview-preliminar-${p.id}`} className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">INFORMAÇÃO {(i+1).toString().padStart(2, '0')} - {p.titulo ? p.titulo.toUpperCase() : 'SEM TÍTULO'}</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers[`preview-preliminar-${p.id}`] || 5}</span></a></li>
                     ))}
-                    <li className="toc-item"><a href="#preview-constatacoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">4. CONSTATAÇÕES E RECOMENDAÇÕES</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-constatacoes'] || 5}</span></a></li>
+                    <li className="toc-item"><a href="#preview-constatacoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">4 CONSTATAÇÕES E RECOMENDAÇÕES</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-constatacoes'] || 5}</span></a></li>
                     {constatacoes.map((c, i) => (
                       <li key={c.id} className="toc-item" style={{marginLeft: 20, fontSize: '9pt'}}><a href={`#preview-constatacao-${c.id}`} className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">CONSTATAÇÃO {(i+1).toString().padStart(2, '0')} - {c.titulo ? c.titulo.toUpperCase() : 'SEM TÍTULO'}</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers[`preview-constatacao-${c.id}`] || 5}</span></a></li>
                     ))}
-                    <li className="toc-item"><a href="#preview-consideracoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">5. CONSIDERAÇÕES FINAIS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-consideracoes'] || 5}</span></a></li>
-                    <li className="toc-item"><a href="#preview-anexoa" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">6. ANEXO A: PLANO DE AÇÃO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-anexoa'] || 6}</span></a></li>
+                    <li className="toc-item"><a href="#preview-consideracoes" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">5 CONSIDERAÇÕES FINAIS</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-consideracoes'] || 5}</span></a></li>
+                    <li className="toc-item"><a href="#preview-anexoa" className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">6 ANEXO A: PLANO DE AÇÃO</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers['preview-anexoa'] || 6}</span></a></li>
                     {anexosFinais.map((a, i) => (
-                      <li key={a.id} className="toc-item"><a href={`#preview-anexo-${a.id}`} className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">{7+i}. ANEXO {String.fromCharCode(66 + i)}{a.titulo ? ` - ${a.titulo.toUpperCase()}` : ''}</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers[`preview-anexo-${a.id}`] || (7+i)}</span></a></li>
+                      <li key={a.id} className="toc-item"><a href={`#preview-anexo-${a.id}`} className="toc-link" style={{ textDecoration: 'none', color: 'inherit' }}><span className="toc-title">{7+i} ANEXO {String.fromCharCode(66 + i)}{a.titulo ? ` - ${a.titulo.toUpperCase()}` : ''}</span><span className="toc-dots"></span><span className="toc-page-num">{pageNumbers[`preview-anexo-${a.id}`] || (7+i)}</span></a></li>
                     ))}
                   </ul>
                 </div> 
@@ -2693,23 +2613,23 @@ export default function NotaFinal() {
 
             {/* === PÁGINA 4: CORPO DO RELATÓRIO === */} 
             <div className="page portrait relative" id="page-intro-plan"> 
-                <h2 id="preview-intro">1. INTRODUÇÃO</h2> 
+                <h2 id="preview-intro">1 INTRODUÇÃO</h2> 
                 <div className="texto-comum" dangerouslySetInnerHTML={{ __html: introducao || '<p class="text-gray-400 italic">Preencha a introdução no editor...</p>' }} />
                 
-                <h2 id="preview-plan">2. PLANEJAMENTO DA AUDITORIA</h2> 
+                <h2 id="preview-plan">2 PLANEJAMENTO DA AUDITORIA</h2> 
                 <div id="preview-plan-texto-inicial" className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: planejamento.textoInicial || '<p class="text-gray-400 italic">Preencha o texto inicial do planejamento no editor...</p>' }} />
-                {planejamento.objetivo && <><h3 id="preview-plan-objetivo">2.1. OBJETIVO DA AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.objetivo }} /></>}
-                {planejamento.riscos && <><h3 id="preview-plan-riscos">2.2. RISCOS ENVOLVIDOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.riscos }} /></>}
-                {planejamento.escopo && <><h3 id="preview-plan-escopo">2.3. ESCOPO DE AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.escopo }} /></>}
-                {planejamento.limitacoes && <><h3 id="preview-plan-limitacoes">2.4. LIMITAÇÕES DE ESCOPO</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.limitacoes }} /></>}
-                {planejamento.criterios && <><h3 id="preview-plan-criterios">2.5. CRITÉRIOS LEGAIS E DE REFERÊNCIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.criterios }} /></>}
-                {planejamento.procedimentos && <><h3 id="preview-plan-procedimentos">2.6. PRINCIPAIS PROCEDIMENTOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.procedimentos }} /></>}
-                {planejamento.amostra && <><h3 id="preview-plan-amostra">2.7. SELEÇÃO DA AMOSTRA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.amostra }} /></>}
+                {planejamento.objetivo && <><h3 id="preview-plan-objetivo">2.1 OBJETIVO DA AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.objetivo }} /></>}
+                {planejamento.riscos && <><h3 id="preview-plan-riscos">2.2 RISCOS ENVOLVIDOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.riscos }} /></>}
+                {planejamento.escopo && <><h3 id="preview-plan-escopo">2.3 ESCOPO DE AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.escopo }} /></>}
+                {planejamento.limitacoes && <><h3 id="preview-plan-limitacoes">2.4 LIMITAÇÕES DE ESCOPO</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.limitacoes }} /></>}
+                {planejamento.criterios && <><h3 id="preview-plan-criterios">2.5 CRITÉRIOS LEGAIS E DE REFERÊNCIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.criterios }} /></>}
+                {planejamento.procedimentos && <><h3 id="preview-plan-procedimentos">2.6 PRINCIPAIS PROCEDIMENTOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.procedimentos }} /></>}
+                {planejamento.amostra && <><h3 id="preview-plan-amostra">2.7 SELEÇÃO DA AMOSTRA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.amostra }} /></>}
             </div>
 
             {/* === PÁGINA 5: INFORMAÇÕES PRELIMINARES E CONSTATAÇÕES === */} 
             <div className="page portrait relative" id="page-preliminares-constatacoes"> 
-                <h2 id="preview-preliminares">3. INFORMAÇÕES PRELIMINARES</h2> 
+                <h2 id="preview-preliminares">3 INFORMAÇÕES PRELIMINARES</h2> 
                 {preliminaresTextoInicial ? (
                   <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: preliminaresTextoInicial }} />
                 ) : (
@@ -2724,7 +2644,7 @@ export default function NotaFinal() {
                   </React.Fragment>
                 ))}
 
-                <h2 id="preview-constatacoes">4. CONSTATAÇÕES E RECOMENDAÇÕES</h2> 
+                <h2 id="preview-constatacoes">4 CONSTATAÇÕES E RECOMENDAÇÕES</h2> 
                 {constatacoesTextoInicial ? (
                   <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: constatacoesTextoInicial }} />
                 ) : (
@@ -2771,7 +2691,7 @@ export default function NotaFinal() {
                                   const displayIndex = originalIndex !== -1 ? originalIndex + 1 : ri + 1;
                                   return (
                                     <>
-                                      <div dangerouslySetInnerHTML={{ __html: `<strong>REC 4.${i+1}.${displayIndex}:</strong> ` + r.content }} />
+                                      <div dangerouslySetInnerHTML={{ __html: `<strong>RECOMENDAÇÃO ${displayIndex.toString().padStart(2, '0')}:</strong> ` + r.content }} />
                                       <div className="rec-meta">
                                           <span><strong>Nível de Risco:</strong> <span className={`badge-risco ${bgBadge}`}>{r.nivelRisco || 'N/D'}</span></span>
                                           <span><strong>Data Limite:</strong> <span>{formatDataBr(r.dataLimite)}</span></span>
@@ -2795,7 +2715,7 @@ export default function NotaFinal() {
                   );
                 })}
 
-                <h2 id="preview-consideracoes">5. CONSIDERAÇÕES FINAIS</h2> 
+                <h2 id="preview-consideracoes">5 CONSIDERAÇÕES FINAIS</h2> 
                 <div className="texto-comum" dangerouslySetInnerHTML={{ __html: consideracoes || '<p class="text-gray-400 italic">Preencha as considerações finais...</p>' }} />
 
                 <div style={{ marginTop: '50px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
@@ -2854,7 +2774,7 @@ export default function NotaFinal() {
 
             {/* === PÁGINA 6: ANEXO A === */}
             <div className="page landscape relative landscape-page" id="page-anexo-a"> 
-                <h2 id="preview-anexoa">6. ANEXO A: PLANO DE AÇÃO</h2> 
+                <h2 id="preview-anexoa">6 ANEXO A: PLANO DE AÇÃO</h2> 
                 
                 {constatacoes.length === 0 ? <p className="italic text-gray-500">O Plano de Ação será gerado automaticamente quando houverem Constatações cadastradas.</p> : constatacoes.map((c, i) => {
                   const showFato = hasResumoContent(c.resumoFato);
@@ -2908,7 +2828,7 @@ export default function NotaFinal() {
                                   <React.Fragment key={r.id}>
                                     <tr className="sep-rec"> 
                                         <td>
-                                          <strong style={{ color: 'var(--ghc-primary)' }}>REC 4.{i+1}.{ri+1}:</strong>
+                                          <strong style={{ color: 'var(--ghc-primary)' }}>RECOMENDAÇÃO {(ri+1).toString().padStart(2, '0')}:</strong>
                                           <div dangerouslySetInnerHTML={{ __html: r.content }} />
                                         </td> 
                                         <td>{r.gerencia || 'Não definida'}</td> 
@@ -2984,13 +2904,13 @@ export default function NotaFinal() {
                     url: f.url || `${API_URL}/anexos/download/${f.id}` 
                   }));
               const isPdf = anexo.tipo === 'arquivo' && allFiles.some(f => f.type && f.type === 'application/pdf');
-              const orientationClass = (isPdf && anexo.orientacao === 'paisagem') ? 'landscape' : 'portrait';
+              const orientationClass = 'portrait'; // PDF anexado só é listado (decisão de 19/11): não precisa de página em paisagem
               
             
   
   return (
                 <div key={anexo.id} className={`page ${orientationClass} relative`} id={`page-anexo-${anexo.id}`} style={{ padding: '2cm' }}>
-                    <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{7+i}. ANEXO {letraAnexo}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
+                    <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{7+i} ANEXO {letraAnexo}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
                     
                     {anexo.tipo === 'texto' ? (
                       <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
@@ -3002,11 +2922,11 @@ export default function NotaFinal() {
                               {arq.type && arq.type.startsWith('image/') ? (
                                 <img src={arq.url || (arq.file ? URL.createObjectURL(arq.file) : '')} alt={arq.name} style={{ maxWidth: '100%', maxHeight: '220mm', objectFit: 'contain' }} />
                               ) : arq.type === 'application/pdf' ? (
-                                <iframe src={arq.url || (arq.file ? URL.createObjectURL(arq.file) : '')} title={arq.name} style={{ width: '100%', height: orientationClass === 'landscape' ? '150mm' : '230mm', border: '1px solid #cbd5e0', borderRadius: '4px' }} />
+                                <div className="p-4 border border-gray-300 rounded-lg w-full bg-gray-50 text-left"><p className="font-bold text-gray-700">📄 {arq.name}</p><p className="text-sm text-gray-500">Arquivo PDF anexado em separado ao documento.</p></div>
                               ) : (
                                 <div className="p-10 border-2 border-dashed border-gray-300 rounded-xl text-center bg-gray-50 w-full">
                                   <p className="text-lg font-bold text-gray-600">📄 {arq.name}</p>
-                                  <p className="text-sm text-gray-400">Este é um arquivo {arq.type}. No relatório final ele será anexado aqui.</p>
+                                  <p className="text-sm text-gray-400">Arquivo anexado em separado ao documento ({(arq.name || '').split('.').pop().toUpperCase()}).</p>
                                 </div>
                               )}
                             </div>

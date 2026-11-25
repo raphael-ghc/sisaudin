@@ -33,10 +33,10 @@ public class Solicitacao extends Documento {
     @Column(columnDefinition = "LONGTEXT")
     private String esteTrabalhoVisa;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String orientacoesGerais;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String informacoesSolicitadas;
 
     @Column(columnDefinition = "LONGTEXT")

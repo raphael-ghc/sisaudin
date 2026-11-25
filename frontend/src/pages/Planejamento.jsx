@@ -20,11 +20,11 @@ import Status from '../components/Status';
 import RichTextEditor from '../components/RichTextEditor';
 import FileAttachmentManager from '../components/FileAttachmentManager';
 import SearchableSelect from '../components/SearchableSelect';
-import { openPdfInNativeViewer } from '../utils/pdfUtils';
+import { gerarPdfServidor } from '../utils/documentoPdf';
 import { 
   Save, ArrowLeft, Printer, Eye, Plus, Trash2, Edit, 
   FileText, Calendar, CheckCircle, AlertCircle, ChevronDown, 
-  ChevronUp, Info, PanelLeft, PanelRight, Columns, Loader2, Download, GripVertical, Lock,
+  ChevronUp, Info, PanelLeft, PanelRight, Columns, Loader2, Download, ArrowUp, ArrowDown, Lock,
   Edit3, Clock, CheckCircle2, X
 } from 'lucide-react';
 
@@ -76,7 +76,6 @@ export default function Planejamento() {
   const [autoSaveStatus, setAutoSaveStatus] = useState('salvo');
   const [lastSavedTime, setLastSavedTime] = useState(null);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [draggedQuestaoIdx, setDraggedQuestaoIdx] = useState(null);
 
   // Sanfonas das seções gerais
   const [openSections, setOpenSections] = useState({
@@ -321,7 +320,7 @@ export default function Planejamento() {
             questoes: questList
           }));
           const qOpens = {};
-          questList.forEach((_, idx) => { qOpens[idx] = true; });
+          questList.forEach((q) => { qOpens[q._k] = true; });
           setOpenQuestions(qOpens);
 
           if (plan.itemTrabalho) {
@@ -341,7 +340,7 @@ export default function Planejamento() {
               questoes: questList
             }));
             const qOpens = {};
-            questList.forEach((_, idx) => { qOpens[idx] = true; });
+            questList.forEach((q) => { qOpens[q._k] = true; });
             setOpenQuestions(qOpens);
 
             if (plan.itemTrabalho) {
@@ -427,15 +426,24 @@ export default function Planejamento() {
   // Após salvar, completa só o que o formulário ainda não tem (id, dataCriacao, ids das questões novas).
   // Não sobrescreve o conteúdo com a resposta: o que foi digitado durante a requisição continua valendo,
   // e "questoes" só muda de referência quando recebe ids (evita disparar outro auto-save em seguida).
-  const mesclarRespostaSalvamento = (prev, saved) => {
+  // O id de cada questão nova é ligado pela chave (_k) da questão enviada, não pela posição: a resposta vem na
+  // ordem do envio, e a questão pode ter sido movida ou excluída na tela enquanto a requisição estava em andamento.
+  const mesclarRespostaSalvamento = (prev, saved, enviado) => {
     const merged = { ...prev, id: saved.id };
     Object.keys(saved).forEach(k => {
       if (k !== 'questoes' && (merged[k] === undefined || merged[k] === null)) merged[k] = saved[k];
     });
-    const atuais = prev.questoes || [];
+    const enviadas = enviado?.questoes || [];
     const salvas = saved.questoes || [];
-    if (atuais.some((q, i) => !q.id && salvas[i]?.id)) {
-      merged.questoes = atuais.map((q, i) => (!q.id && salvas[i]?.id ? { ...q, id: salvas[i].id } : q));
+    const idPorChave = {};
+    if (enviadas.length === salvas.length) {
+      enviadas.forEach((q, i) => {
+        if (q?._k && !q.id && salvas[i]?.id) idPorChave[q._k] = salvas[i].id;
+      });
+    }
+    const atuais = prev.questoes || [];
+    if (atuais.some(q => !q.id && idPorChave[q._k])) {
+      merged.questoes = atuais.map(q => (!q.id && idPorChave[q._k] ? { ...q, id: idPorChave[q._k] } : q));
     }
     return merged;
   };
@@ -461,7 +469,7 @@ export default function Planejamento() {
         setLastSavedTime(timeStr);
         setAutoSaveStatus('salvo');
         if (saved && saved.id) {
-          setFormData(prev => mesclarRespostaSalvamento(prev, saved));
+          setFormData(prev => mesclarRespostaSalvamento(prev, saved, dataToSave));
         }
       } catch (error) {
         console.error('Erro ao salvar planejamento automaticamente:', error);
@@ -544,7 +552,7 @@ export default function Planejamento() {
     const novasQuestoes = [...(formData.questoes || []), novaQuestao];
     const nextFormData = { ...formData, questoes: novasQuestoes };
     setFormData(nextFormData);
-    setOpenQuestions(prev => ({ ...prev, [novasQuestoes.length - 1]: true }));
+    setOpenQuestions(prev => ({ ...prev, [novaQuestao._k]: true }));
     if (!isInitialLoad && layoutMode !== 'preview') {
       setAutoSaveStatus('pendente');
       debouncedSave(nextFormData);
@@ -577,29 +585,29 @@ export default function Planejamento() {
     }
   };
 
-  const handleDragStartQuestao = (e, index) => {
-    setDraggedQuestaoIdx(index);
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
-  const handleDragOverQuestao = (e, index) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-
-  const handleDropQuestao = (e, targetIdx) => {
-    e.preventDefault();
-    if (draggedQuestaoIdx === null || draggedQuestaoIdx === targetIdx) return;
-    const atualizadas = [...(formData.questoes || [])];
-    const [moved] = atualizadas.splice(draggedQuestaoIdx, 1);
-    atualizadas.splice(targetIdx, 0, moved);
+  // Reordenação pelos botões ↑ ↓ (sem arrastar). A ordem gravada é a da lista enviada;
+  // o número "Questão #N" é só a posição, e o id da questão (anexos, Matriz de Achados) não muda.
+  const handleMoverQuestao = (index, delta) => {
+    const destino = index + delta;
+    const atuais = formData.questoes || [];
+    if (destino < 0 || destino >= atuais.length) return;
+    const atualizadas = [...atuais];
+    [atualizadas[index], atualizadas[destino]] = [atualizadas[destino], atualizadas[index]];
     const nextFormData = { ...formData, questoes: atualizadas };
     setFormData(nextFormData);
-    setDraggedQuestaoIdx(null);
     if (!isInitialLoad && layoutMode !== 'preview') {
       setAutoSaveStatus('pendente');
       debouncedSave(nextFormData);
     }
+  };
+
+  // Resumo do conteúdo da questão no cabeçalho: texto puro, sem as marcas do editor.
+  const resumoQuestao = (html, limite = 45) => {
+    if (!html) return '';
+    const texto = (new DOMParser().parseFromString(String(html), 'text/html').body.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return texto.length > limite ? `${texto.substring(0, limite)}...` : texto;
   };
 
   const handleQuestaoChange = (index, field, value) => {
@@ -703,7 +711,7 @@ export default function Planejamento() {
       questoes: true
     });
     const allQ = {};
-    (formData.questoes || []).forEach((_, idx) => { allQ[idx] = true; });
+    (formData.questoes || []).forEach((q) => { allQ[q._k] = true; });
     setOpenQuestions(allQ);
     setGlobalCollapseAction({ action: 'expand', ts: Date.now() });
   };
@@ -741,7 +749,7 @@ export default function Planejamento() {
       setLastSavedTime(now.toLocaleTimeString('pt-BR'));
       setAutoSaveStatus('salvo');
       if (saved && saved.id) {
-        setFormData(prev => mesclarRespostaSalvamento(prev, saved));
+        setFormData(prev => mesclarRespostaSalvamento(prev, saved, formData));
         if (!formData.id) {
           const tgtId = formData.itemTrabalho?.id || itemTrabalhoIdParam || '';
           navigate(`/planejamento/${saved.id}${tgtId ? `?itemTrabalhoId=${tgtId}` : ''}`, { replace: true });
@@ -757,94 +765,15 @@ export default function Planejamento() {
   };
 
   const handleGerarPdfServidor = async () => {
-    const previewEl = document.getElementById('document-preview-container');
-    if (!previewEl) {
-      toast.error('Erro: visualização não encontrada.');
-      return;
-    }
-    
+    // PDF oficial (padrão de 18/11/2026): CSS da página + folha timbrada desenhada no servidor.
     setIsGeneratingPdf(true);
     try {
-      const clone = previewEl.cloneNode(true);
-      const images = clone.querySelectorAll('img');
-        
-        const convertImageToBase64 = async (imgEl) => {
-            try {
-                if (imgEl.src.startsWith('data:')) return;
-                
-                const response = await fetch(imgEl.src);
-                const blob = await response.blob();
-                
-                return new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        imgEl.src = reader.result;
-                        resolve();
-                    };
-                    reader.onerror = resolve;
-                    reader.readAsDataURL(blob);
-                });
-            } catch (e) {
-                console.error('Failed to convert image to base64:', e);
-            }
-        };
-        
-        const imagePromises = Array.from(images).map(convertImageToBase64);
-        await Promise.all(imagePromises);
-      
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <script src="https://cdn.tailwindcss.com"></script>
-          <style>
-             blockquote { border-left: 4px solid #cbd5e1 !important; padding: 12px 16px !important; color: #475569 !important; font-style: italic !important; margin: 16px 0 !important; background-color: #f8fafc !important; border-radius: 4px !important; display: block !important; }
-             blockquote * { color: #475569 !important; font-style: italic !important; font-family: 'Calibri', sans-serif !important; }
-
-            :root { --ghc-primary: #00767d; --ghc-secondary: #84c9bd; --paper-color: #ffffff; --text-color: #2d3748; }
-            body { font-family: 'Inter', sans-serif; color: var(--text-color); line-height: 1.6; }
-          
-               .rec-block { background-color: #f7fafc; border: 1px solid var(--border-color); border-left: 4px solid var(--ghc-secondary); border-radius: 4px; padding: 10px 15px; margin-top: 10px; margin-bottom: 15px; }
-               .rec-gerencia { font-weight: bold; color: var(--ghc-primary); text-transform: uppercase; font-size: 9pt; margin-bottom: 10px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; }
-               .rec-item { margin-bottom: 12px; font-size: 9.5pt; text-align: justify; }
-               .rec-item:last-child { margin-bottom: 0; }
-               .rec-meta { display: flex; gap: 20px; margin-top: 6px; font-size: 8.5pt; color: #4a5568; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .rec-beneficio-inline { margin-top: 6px; font-size: 8.5pt; color: #2d3748; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .badge-risco { padding: 2px 6px; border-radius: 4px; font-weight: bold; color: white; font-size: 8pt; text-transform: uppercase; }
-               .bg-critico { background-color: #742a2a; }
-               .bg-alto { background-color: #e53e3e; }
-               .bg-medio { background-color: #dd6b20; }
-               .bg-baixo { background-color: #3182ce; }
-               .beneficio-tag { background-color: #e6fffa; color: #234e52; border: 1px solid #b2f5ea; padding: 1px 4px; border-radius: 3px; font-size: 7.5pt; font-weight: bold; }
-
-               @page { margin: 15mm 0; }
-               @page landscape_page { margin: 15mm 0; }
-               .landscape-page { page: landscape_page; page-break-before: always; }
-               .texto-comum p, .editor-content p { text-indent: 1.25cm; }
-</style>
-        </head>
-        <body>
-          ${clone.outerHTML}
-        </body>
-        </html>
-      `;
-
-      const docNameStr = rotuloDocumento();
-      
-      const response = await api.post('/pdf/gerar-sem-sumario', { 
-        html: htmlContent, docName: docNameStr, docVersion: 'Versão preliminar' 
-      }, { responseType: 'blob' });
-      
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${docNameStr.replace(/\\s+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '')}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      
+      await gerarPdfServidor({
+        elemento: 'document-preview-container',
+        comSumario: false,
+        rodapeEsquerda: '',
+        nomeArquivo: rotuloDocumento(),
+      });
       toast.success('PDF gerado com sucesso!');
     } catch (error) {
       console.error('Erro ao gerar PDF:', error);
@@ -902,13 +831,13 @@ export default function Planejamento() {
   // COMPONENTE: PREVIEW A4 DO PLANEJAMENTO
   // ==========================================
   const renderA4Preview = () => (
-    <div id="document-preview-container" className="space-y-8 my-4">
+    <div id="document-preview-container" className="space-y-8 my-4 documento documento-simples documento-recuo">
       {/* PÁGINA 1: DOCUMENTO RETRATO (A4 Portrait) */}
       <div className="preview-container w-full bg-white p-8 md:p-12 print:p-0 text-gray-900 font-sans">
       {/* CABEÇALHO COM LOGO GHC */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <img src={imgCabecalho} alt="GHC Cabeçalho" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
+          <img src={imgCabecalho} alt="GHC Cabeçalho" className="timbrado-tela" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
         </div>
 
         {/* TÍTULO PRINCIPAL */}
@@ -1014,7 +943,7 @@ export default function Planejamento() {
         <div className="text-sm">
           <div className="font-bold text-gray-800 mb-1">Descrição</div>
           <div 
-            className="text-gray-700 leading-relaxed" 
+            className="texto-comum text-gray-700 leading-relaxed" 
             dangerouslySetInnerHTML={{ __html: formData.descricaoGerenciasAuditadas || 'Nenhuma descrição informada.' }} 
           />
         </div>
@@ -1028,39 +957,39 @@ export default function Planejamento() {
         <div className="space-y-3 text-sm">
           <div>
             <div className="font-bold text-gray-800">Escopo do Planejamento</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.escopo || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.escopo || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Descrição do Objeto Auditado</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.descricaoObjetoAuditado || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.descricaoObjetoAuditado || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Principais Riscos</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.principaisRiscos || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.principaisRiscos || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Medidas de Controle existentes</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.medidasControle || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.medidasControle || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Materialidade dos Recursos (em R$)</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.materialidadeRecursos || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.materialidadeRecursos || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Pontos críticos de controle</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.pontosCriticosControle || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.pontosCriticosControle || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Indicadores de desempenho relacionados</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.indicadoresDesempenho || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.indicadoresDesempenho || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Responsáveis pelo objeto avaliado</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.responsaveisObjeto || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.responsaveisObjeto || '-' }} />
           </div>
           <div>
             <div className="font-bold text-gray-800">Sistemas informatizados utilizados</div>
-            <div className="text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.sistemasInformatizados || '-' }} />
+            <div className="texto-comum text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.sistemasInformatizados || '-' }} />
           </div>
         </div>
       </div>
@@ -1117,7 +1046,7 @@ export default function Planejamento() {
           <div className="bg-[#1a472a] text-white font-bold p-1 px-2 text-sm mb-3 uppercase">
             VIII. ORÇAMENTO ESTIMADO
           </div>
-          <div className="text-sm text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.orcamentoEstimado }} />
+          <div className="texto-comum text-sm text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: formData.orcamentoEstimado }} />
         </div>
       )}
 
@@ -2045,28 +1974,41 @@ export default function Planejamento() {
                 <div className="p-6 space-y-6">
                   {Array.isArray(formData.questoes) && formData.questoes.length > 0 ? (
                     formData.questoes.map((q, qIndex) => {
-                      const isOpen = openQuestions[qIndex] ?? true;
+                      const isOpen = openQuestions[q._k] ?? true;
+                      const totalQuestoes = formData.questoes.length;
                       return (
                         <div
                           key={q.id || q._k || qIndex}
-                          draggable
-                          onDragStart={(e) => handleDragStartQuestao(e, qIndex)}
-                          onDragOver={(e) => handleDragOverQuestao(e, qIndex)}
-                          onDrop={(e) => handleDropQuestao(e, qIndex)}
-                          className={`border rounded-xl bg-white shadow-sm transition-all ${draggedQuestaoIdx === qIndex ? 'opacity-50 border-dashed border-blue-500 bg-blue-50/30' : 'border-blue-200'}`}
+                          className="border border-blue-200 rounded-xl bg-white shadow-sm transition-all"
                         >
                           {/* Cabeçalho da Questão */}
                           <div className="flex items-center justify-between px-5 py-3.5 bg-blue-50/60 border-b border-blue-100 rounded-t-xl">
                             <div className="flex items-center gap-3 flex-1 text-left">
-                              <div
-                                className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-blue-600 p-1 rounded hover:bg-blue-100/50"
-                                title="Arraste e solte para reordenar a questão"
-                              >
-                                <GripVertical size={18} />
+                              <div className="flex flex-col">
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoverQuestao(qIndex, -1)}
+                                  disabled={qIndex === 0}
+                                  className="p-0.5 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-100/50 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                                  title="Mover a questão para cima"
+                                  aria-label={`Mover a questão ${qIndex + 1} para cima`}
+                                >
+                                  <ArrowUp size={15} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoverQuestao(qIndex, 1)}
+                                  disabled={qIndex === totalQuestoes - 1}
+                                  className="p-0.5 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-100/50 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
+                                  title="Mover a questão para baixo"
+                                  aria-label={`Mover a questão ${qIndex + 1} para baixo`}
+                                >
+                                  <ArrowDown size={15} />
+                                </button>
                               </div>
                               <button
                                 type="button"
-                                onClick={() => setOpenQuestions(prev => ({ ...prev, [qIndex]: !isOpen }))}
+                                onClick={() => setOpenQuestions(prev => ({ ...prev, [q._k]: !isOpen }))}
                                 className="flex items-center gap-3 flex-1 text-left"
                               >
                                 {isOpen ? <ChevronUp size={18} className="text-blue-700" /> : <ChevronDown size={18} className="text-blue-700" />}
@@ -2074,7 +2016,7 @@ export default function Planejamento() {
                                   Questão #{qIndex + 1} — {listaNomes(q.gerencias, g => g?.sigla || g?.nome).join(', ') || 'Gerência Não Definida'}
                                 </span>
                                 <span className="text-xs text-gray-500 truncate max-w-sm hidden md:inline">
-                                  {(q.conteudo || q.questao) ? `(${String(q.conteudo || q.questao).substring(0, 45)}...)` : '(Sem conteúdo)'}
+                                  {resumoQuestao(q.conteudo || q.questao) ? `(${resumoQuestao(q.conteudo || q.questao)})` : '(Sem conteúdo)'}
                                 </span>
                               </button>
                             </div>

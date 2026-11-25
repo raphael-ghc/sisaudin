@@ -5,15 +5,21 @@ import sisaudin.service.cadastroBasico.DocumentoNumeroService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import sisaudin.model.cadastroBasico.AnexoRelatorio;
 import sisaudin.model.cadastroBasico.Gerencia;
 import sisaudin.model.cadastroBasico.ItemTrabalho;
 import sisaudin.model.cadastroBasico.RelatorioPreliminar;
+import sisaudin.model.cadastroBasico.RelatorioPreliminarConstatacao;
+import sisaudin.model.cadastroBasico.RelatorioPreliminarInformacao;
+import sisaudin.model.cadastroBasico.RelatorioPreliminarRecomendacao;
 import sisaudin.repository.cadastroBasico.GerenciaRepository;
 import sisaudin.repository.cadastroBasico.ItemTrabalhoRepository;
 import sisaudin.repository.cadastroBasico.RelatorioPreliminarRepository;
 import jakarta.persistence.EntityNotFoundException;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -212,84 +218,54 @@ public class RelatorioPreliminarService {
         return repository.save(relatorio);
     }
 
+    // Mescla pelo id só dentro deste documento; a ordem é a posição na lista (ver MesclaItensDocumento).
     private void updateCollections(RelatorioPreliminar relatorio, RelatorioPreliminar dto) {
-        if (dto.getPreliminares() != null) {
-            relatorio.getPreliminares().removeIf(e -> e.getId() != null && dto.getPreliminares().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (sisaudin.model.cadastroBasico.RelatorioPreliminarInformacao incoming : dto.getPreliminares()) {
-                if (incoming.getId() != null) {
-                    sisaudin.model.cadastroBasico.RelatorioPreliminarInformacao existing = relatorio.getPreliminares().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setRelatorioPreliminar(relatorio);
-                        relatorio.getPreliminares().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioPreliminar(relatorio);
-                    relatorio.getPreliminares().add(incoming);
-                }
-            }
-        }
+        MesclaItensDocumento.mesclar(relatorio.getPreliminares(), dto.getPreliminares(),
+                RelatorioPreliminarInformacao::getId, i -> i.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setContent(origem.getContent());
+                },
+                i -> i.setRelatorioPreliminar(relatorio),
+                RelatorioPreliminarInformacao::setOrdem);
 
         if (dto.getConstatacoes() != null) {
-            relatorio.getConstatacoes().removeIf(e -> e.getId() != null && dto.getConstatacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (sisaudin.model.cadastroBasico.RelatorioPreliminarConstatacao incoming : dto.getConstatacoes()) {
-                if (incoming.getId() != null) {
-                    sisaudin.model.cadastroBasico.RelatorioPreliminarConstatacao existing = relatorio.getConstatacoes().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setContent(incoming.getContent());
-                        existing.setResumoFato(incoming.getResumoFato());
-                        existing.setResumoCriterio(incoming.getResumoCriterio());
-                        existing.setResumoCausa(incoming.getResumoCausa());
-                        existing.setResumoImpacto(incoming.getResumoImpacto());
-                        updateRecomendacoes(existing, incoming);
-                    } else {
-                        incoming.setRelatorioPreliminar(relatorio);
-                        if (incoming.getRecomendacoes() != null) {
-                            for (sisaudin.model.cadastroBasico.RelatorioPreliminarRecomendacao r : incoming.getRecomendacoes()) {
-                                r.setConstatacao(incoming);
-                            }
-                        }
-                        relatorio.getConstatacoes().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioPreliminar(relatorio);
-                    if (incoming.getRecomendacoes() != null) {
-                        for (sisaudin.model.cadastroBasico.RelatorioPreliminarRecomendacao r : incoming.getRecomendacoes()) {
-                            r.setConstatacao(incoming);
-                        }
-                    }
-                    relatorio.getConstatacoes().add(incoming);
+            // Recomendações do documento, para mover entre constatações mantendo o id
+            Map<Long, RelatorioPreliminarRecomendacao> recomendacoesDoDocumento = new HashMap<>();
+            for (RelatorioPreliminarConstatacao c : relatorio.getConstatacoes()) {
+                for (RelatorioPreliminarRecomendacao r : c.getRecomendacoes()) {
+                    if (r.getId() != null) recomendacoesDoDocumento.put(r.getId(), r);
                 }
             }
+            MesclaItensDocumento.mesclar(relatorio.getConstatacoes(), dto.getConstatacoes(),
+                    RelatorioPreliminarConstatacao::getId, c -> c.setId(null), null,
+                    (destino, origem) -> {
+                        destino.setTitulo(origem.getTitulo());
+                        destino.setContent(origem.getContent());
+                        destino.setResumoFato(origem.getResumoFato());
+                        destino.setResumoCriterio(origem.getResumoCriterio());
+                        destino.setResumoCausa(origem.getResumoCausa());
+                        destino.setResumoImpacto(origem.getResumoImpacto());
+                        mesclarRecomendacoes(destino, origem.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    c -> {
+                        c.setRelatorioPreliminar(relatorio);
+                        mesclarRecomendacoes(c, c.getRecomendacoes(), recomendacoesDoDocumento);
+                    },
+                    RelatorioPreliminarConstatacao::setOrdem);
         }
-        if (dto.getAnexosFinais() != null) {
-            relatorio.getAnexosFinais().removeIf(e -> e.getId() != null && dto.getAnexosFinais().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (sisaudin.model.cadastroBasico.AnexoRelatorio incoming : dto.getAnexosFinais()) {
-                if (incoming.getId() != null) {
-                    sisaudin.model.cadastroBasico.AnexoRelatorio existing = relatorio.getAnexosFinais().stream()
-                            .filter(e -> incoming.getId().equals(e.getId())).findFirst().orElse(null);
-                    if (existing != null) {
-                        existing.setTitulo(incoming.getTitulo());
-                        existing.setTipo(incoming.getTipo());
-                        existing.setOrientacao(incoming.getOrientacao());
-                        existing.setContent(incoming.getContent());
-                        existing.setOrdem(incoming.getOrdem());
-                    } else {
-                        incoming.setRelatorioPreliminar(relatorio);
-                        relatorio.getAnexosFinais().add(incoming);
-                    }
-                } else {
-                    incoming.setRelatorioPreliminar(relatorio);
-                    relatorio.getAnexosFinais().add(incoming);
-                }
-            }
-        }
+
+        MesclaItensDocumento.mesclar(relatorio.getAnexosFinais(), dto.getAnexosFinais(),
+                AnexoRelatorio::getId, a -> a.setId(null), null,
+                (destino, origem) -> {
+                    destino.setTitulo(origem.getTitulo());
+                    destino.setTipo(origem.getTipo());
+                    destino.setOrientacao(origem.getOrientacao());
+                    destino.setContent(origem.getContent());
+                },
+                a -> a.setRelatorioPreliminar(relatorio),
+                (a, posicao) -> a.setOrdem(posicao + 1));
+
         updateGerenciasDestinatarias(relatorio, dto);
     }
 
@@ -304,36 +280,36 @@ public class RelatorioPreliminarService {
         }
     }
 
-    private void updateRecomendacoes(sisaudin.model.cadastroBasico.RelatorioPreliminarConstatacao existing, sisaudin.model.cadastroBasico.RelatorioPreliminarConstatacao incoming) {
-        if (incoming.getRecomendacoes() != null) {
-            existing.getRecomendacoes().removeIf(e -> e.getId() != null && incoming.getRecomendacoes().stream().noneMatch(i -> e.getId().equals(i.getId())));
-            for (sisaudin.model.cadastroBasico.RelatorioPreliminarRecomendacao incRec : incoming.getRecomendacoes()) {
-                if (incRec.getId() != null) {
-                    sisaudin.model.cadastroBasico.RelatorioPreliminarRecomendacao exRec = existing.getRecomendacoes().stream()
-                            .filter(r -> incRec.getId().equals(r.getId())).findFirst().orElse(null);
-                    if (exRec != null) {
-                        exRec.setContent(incRec.getContent());
-                        exRec.setDataLimite(incRec.getDataLimite());
-                        exRec.setNivelRisco(incRec.getNivelRisco());
-                        exRec.setGerencia(incRec.getGerencia());
-                        exRec.setTipoBeneficio(incRec.getTipoBeneficio());
-                        exRec.setDetalheBeneficio(incRec.getDetalheBeneficio());
-                        exRec.setStatusBeneficio(incRec.getStatusBeneficio());
-                        exRec.setAnoImplementacao(incRec.getAnoImplementacao());
-                        exRec.setDescricaoBeneficioRealizado(incRec.getDescricaoBeneficioRealizado());
-                        exRec.setDescricaoCustoBeneficio(incRec.getDescricaoCustoBeneficio());
-                        exRec.setValorCustoBeneficio(incRec.getValorCustoBeneficio());
-                        exRec.setValorBrutoBeneficio(incRec.getValorBrutoBeneficio());
-                        exRec.setValorLiquidoBeneficio(incRec.getValorLiquidoBeneficio());
-                    } else {
-                        incRec.setConstatacao(existing);
-                        existing.getRecomendacoes().add(incRec);
+    /**
+     * Recomendação com id de outra constatação do mesmo documento é movida (mantém o id);
+     * id de fora do documento vira recomendação nova.
+     */
+    private void mesclarRecomendacoes(RelatorioPreliminarConstatacao constatacao,
+                                      List<RelatorioPreliminarRecomendacao> recebidas,
+                                      Map<Long, RelatorioPreliminarRecomendacao> recomendacoesDoDocumento) {
+        MesclaItensDocumento.mesclar(constatacao.getRecomendacoes(), recebidas,
+                RelatorioPreliminarRecomendacao::getId, r -> r.setId(null), recomendacoesDoDocumento::get,
+                (destino, origem) -> {
+                    destino.setContent(origem.getContent());
+                    destino.setDataLimite(origem.getDataLimite());
+                    destino.setNivelRisco(origem.getNivelRisco());
+                    destino.setGerencia(origem.getGerencia());
+                    destino.setTipoBeneficio(origem.getTipoBeneficio());
+                    destino.setDetalheBeneficio(origem.getDetalheBeneficio());
+                    destino.setStatusBeneficio(origem.getStatusBeneficio());
+                    destino.setAnoImplementacao(origem.getAnoImplementacao());
+                    destino.setDescricaoBeneficioRealizado(origem.getDescricaoBeneficioRealizado());
+                    destino.setDescricaoCustoBeneficio(origem.getDescricaoCustoBeneficio());
+                    destino.setValorCustoBeneficio(origem.getValorCustoBeneficio());
+                    destino.setValorBrutoBeneficio(origem.getValorBrutoBeneficio());
+                    destino.setValorLiquidoBeneficio(origem.getValorLiquidoBeneficio());
+                },
+                r -> {
+                    if (r.getConstatacao() != null) {
+                        MesclaItensDocumento.tirarDoPaiAnterior(r.getConstatacao().getRecomendacoes(), r, constatacao.getRecomendacoes());
                     }
-                } else {
-                    incRec.setConstatacao(existing);
-                    existing.getRecomendacoes().add(incRec);
-                }
-            }
-        }
+                    r.setConstatacao(constatacao);
+                },
+                RelatorioPreliminarRecomendacao::setOrdem);
     }
 }

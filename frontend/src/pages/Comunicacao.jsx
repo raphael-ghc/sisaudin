@@ -17,6 +17,7 @@ import RichTextEditor from '../components/RichTextEditor';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
+import { gerarPdfServidor } from '../utils/documentoPdf';
 
 const ORIENTACOES_PADRAO = 
   "<p>Em conformidade com o disposto na Instrução Normativa CGU/SFC nº 03/2017, informamos que daremos início aos trabalhos de auditoria, conforme discriminado acima.</p>" + 
@@ -343,98 +344,18 @@ export default function Comunicacao() {
 
 
   const handleGerarPdfServidor = async () => {
-    const previewEl = document.getElementById('document-preview-container');
-    if (!previewEl) {
-      toast.error('Erro: visualização não encontrada.');
-      return;
-    }
-    
+    // PDF oficial (padrão de 18/11/2026): CSS da página + folha timbrada desenhada no servidor.
     setIsGeneratingPdf(true);
     try {
-      const clone = previewEl.cloneNode(true);
-      const images = clone.querySelectorAll('img');
-        
-        const convertImageToBase64 = async (imgEl) => {
-            try {
-                if (imgEl.src.startsWith('data:')) return;
-                
-                const response = await fetch(imgEl.src);
-                const blob = await response.blob();
-                
-                return new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        imgEl.src = reader.result;
-                        resolve();
-                    };
-                    reader.onerror = resolve;
-                    reader.readAsDataURL(blob);
-                });
-            } catch (e) {
-                console.error('Failed to convert image to base64:', e);
-            }
-        };
-        
-        const imagePromises = Array.from(images).map(convertImageToBase64);
-        await Promise.all(imagePromises);
-      
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <script src="https://cdn.tailwindcss.com"></script>
-          <style>
-             blockquote { border-left: 4px solid #cbd5e1 !important; padding: 12px 16px !important; color: #475569 !important; font-style: italic !important; margin: 16px 0 !important; background-color: #f8fafc !important; border-radius: 4px !important; display: block !important; }
-             blockquote * { color: #475569 !important; font-style: italic !important; font-family: 'Calibri', sans-serif !important; }
-
-            :root { --ghc-primary: #00767d; --ghc-secondary: #84c9bd; --paper-color: #ffffff; --text-color: #2d3748; }
-            body { font-family: 'Inter', sans-serif; color: var(--text-color); line-height: 1.6; }
-          
-               .rec-block { background-color: #f7fafc; border: 1px solid var(--border-color); border-left: 4px solid var(--ghc-secondary); border-radius: 4px; padding: 10px 15px; margin-top: 10px; margin-bottom: 15px; }
-               .rec-gerencia { font-weight: bold; color: var(--ghc-primary); text-transform: uppercase; font-size: 9pt; margin-bottom: 10px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; }
-               .rec-item { margin-bottom: 12px; font-size: 9.5pt; text-align: justify; }
-               .rec-item:last-child { margin-bottom: 0; }
-               .rec-meta { display: flex; gap: 20px; margin-top: 6px; font-size: 8.5pt; color: #4a5568; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .rec-beneficio-inline { margin-top: 6px; font-size: 8.5pt; color: #2d3748; background: #fff; padding: 4px 8px; border-radius: 3px; border: 1px solid #e2e8f0; }
-               .badge-risco { padding: 2px 6px; border-radius: 4px; font-weight: bold; color: white; font-size: 8pt; text-transform: uppercase; }
-               .bg-critico { background-color: #742a2a; }
-               .bg-alto { background-color: #e53e3e; }
-               .bg-medio { background-color: #dd6b20; }
-               .bg-baixo { background-color: #3182ce; }
-               .beneficio-tag { background-color: #e6fffa; color: #234e52; border: 1px solid #b2f5ea; padding: 1px 4px; border-radius: 3px; font-size: 7.5pt; font-weight: bold; }
-
-               @page { margin: 15mm 0; }
-               @page landscape_page { margin: 15mm 0; }
-               .landscape-page { page: landscape_page; page-break-before: always; }
-               .texto-comum p, .editor-content p { text-indent: 1.25cm; }
-</style>
-        </head>
-        <body>
-          ${clone.outerHTML}
-        </body>
-        </html>
-      `;
-
-      const docNameStr = `Comunicação de Auditoria nº ${numero ? String(numero).padStart(2, '0') : '01'}/${ano}`;
-      
-      const response = await api.post('/pdf/gerar-sem-sumario', { 
-        html: htmlContent, docName: docNameStr, docVersion: '' 
-      }, { responseType: 'blob' });
-      
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Comunicacao_${numero ? String(numero).padStart(2, '0') : '01'}_${ano}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-      
+      await gerarPdfServidor({
+        elemento: 'document-preview-container',
+        comSumario: false,
+        rodapeEsquerda: '',
+        nomeArquivo: `Comunicacao_${numero ? String(numero).padStart(2, '0') : '01'}_${ano}`,
+      });
       toast.success('PDF gerado com sucesso!');
     } catch (error) {
-      console.error(error);
+      console.error('Erro ao gerar PDF:', error);
       toast.error('Erro ao gerar o PDF no servidor.');
     } finally {
       setIsGeneratingPdf(false);
@@ -853,10 +774,11 @@ export default function Comunicacao() {
               </button>*/}              
             </div>
 
+            {/* Margens (25/11/2026): na impressão e no PDF valem só as da folha timbrada
+                (documento.css e PdfGeneratorService: topo 30, direita 20, base 26, esquerda 30 mm),
+                como na OS e na SAI. Antes havia "@page { margin: 0 }" e mais 15 mm de recuo aqui,
+                que se somavam às da folha (45 mm à esquerda). */}
             <style>{`
-              @page {
-                margin: 0;
-              }
               @media print {
                 html, body, #root {
                   height: auto !important;
@@ -875,19 +797,21 @@ export default function Comunicacao() {
                   top: 0;
                   width: 100%;
                   margin: 0;
-                  padding: 15mm 15mm !important;
+                  padding: 0 !important;
+                  box-shadow: none !important;
+                  border: none !important;
                   background: white !important;
                   overflow: visible !important;
                 }
               }
             `}</style>
 
-            <div id="document-preview-container" className="comunicacao-preview bg-white p-10 min-h-[1100px] flex flex-col justify-between text-gray-900 font-serif w-full">
+            <div id="document-preview-container" className="comunicacao-preview documento documento-simples documento-recuo bg-white p-10 min-h-[1100px] flex flex-col justify-between text-gray-900 font-serif w-full">
               
               {/* CABEÇALHO COM LOGO GHC */}
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <img src={imgCabecalho} alt="GHC Cabeçalho" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
+                  <img src={imgCabecalho} alt="GHC Cabeçalho" className="timbrado-tela" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
                 </div>
 
                 {/* TÍTULO PRINCIPAL (Em verde esmeralda conforme anexo PDF) */}
@@ -1043,7 +967,7 @@ export default function Comunicacao() {
                     V. ORIENTAÇÕES GERAIS
                   </div>
                   <div 
-                    className="text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif"
+                    className="texto-comum text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif"
                     dangerouslySetInnerHTML={{ __html: orientacoesGerais || ORIENTACOES_PADRAO }}
                   />
                 </div>
@@ -1061,8 +985,9 @@ export default function Comunicacao() {
               </div>
 
               {/* RODAPÉ COM LOGO GHC */}
-              <div className="mt-12 pt-4 flex justify-end items-center">
-                <img src={imgRodape} alt="GHC Rodapé" className="max-h-12 w-auto object-contain" />
+              {/* só na tela: no PDF a faixa é desenhada pela folha timbrada */}
+              <div className="mt-12 pt-4 flex justify-end items-center print:hidden">
+                <img src={imgRodape} alt="GHC Rodapé" className="timbrado-tela max-h-12 w-auto object-contain" />
               </div>
 
             </div>

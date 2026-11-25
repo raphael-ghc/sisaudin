@@ -56,6 +56,9 @@ public class SecurityConfig {
                         .requestMatchers("/ws-collab/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Imagens dos campos de texto (19/11/2026): o <img> não manda token. Só leitura, e o nome
+                        // do arquivo é o SHA-256 do conteúdo (não dá para adivinhar). Ver docs/seguranca/PASSO-A-PASSO-SEGURANCA.md.
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/uploads/imagens/**").permitAll()
                         // Front embutido no JAR: só leitura (GET) de index.html, assets e rotas do React
                         .requestMatchers(SecurityConfig::isPaginaDoFront).permitAll()
                         .anyRequest().authenticated())

@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Paperclip, UploadCloud, X, File as FileIcon, FileText, Image as ImageIcon, Download, Search, AlertCircle, Eye, Calendar, FileArchive, ChevronDown, ChevronUp } from 'lucide-react';
 import { API_URL } from '../api/config';
 
-export default function FileAttachmentManager({ files = [], onUpload, onDelete, globalCollapseAction }) {
+// rotulo: nos campos dos documentos os arquivos são papéis de trabalho (não saem no documento);
+// só os anexos do plano de ação e os anexos adicionais do fim do documento usam "Anexos".
+export default function FileAttachmentManager({ files = [], onUpload, onDelete, globalCollapseAction, rotulo = '+ Papel de trabalho' }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [filterText, setFilterText] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -86,7 +88,7 @@ export default function FileAttachmentManager({ files = [], onUpload, onDelete, 
       >
         {isExpanded ? <ChevronUp size={14} className="opacity-60" /> : <ChevronDown size={14} className="opacity-60" />}
         <Paperclip size={16} /> 
-        Anexos ({normalizedFiles.length})
+        {rotulo} ({normalizedFiles.length})
       </button>
 
       {isExpanded && (

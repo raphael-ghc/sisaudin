@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist Versão 2026.11.2</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1d2330; --muted: #5d6677;
+    --border: #dde1e8; --accent: #1f5fae; --accent-soft: #e6eefa;
+    --ok: #217a45; --ok-soft: #e4f3ea; --warn: #8a5a00; --warn-soft: #fdf3dc;
+    --danger: #a52a2a; --danger-soft: #fbe7e7; --code-bg: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171c; --surface: #1c2027; --text: #e4e7ec; --muted: #9aa3b2;
+      --border: #2e343e; --accent: #7fb0f0; --accent-soft: #1e2c40;
+      --ok: #6fcf97; --ok-soft: #1a2e23; --warn: #f0c060; --warn-soft: #33290f;
+      --danger: #f08080; --danger-soft: #3a1c1c; --code-bg: #12151a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171c; --surface: #1c2027; --text: #e4e7ec; --muted: #9aa3b2;
+    --border: #2e343e; --accent: #7fb0f0; --accent-soft: #1e2c40;
+    --ok: #6fcf97; --ok-soft: #1a2e23; --warn: #f0c060; --warn-soft: #33290f;
+    --danger: #f08080; --danger-soft: #3a1c1c; --code-bg: #12151a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .bar {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 12px 0; margin: 16px 0 8px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .progress { flex: 1 1 220px; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+  #progressText { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 120px; }
+  button {
+    font: inherit; font-size: .85rem; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 6px; padding: 5px 10px;
+  }
+  button:hover { border-color: var(--accent); }
+  .amb { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .amb button { border: 0; border-radius: 0; padding: 6px 14px; }
+  .amb button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .amb button[aria-pressed="true"] { color: #10141a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .amb button[aria-pressed="true"] { color: #10141a; } }
+  .meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  }
+  .meta label { display: block; font-size: .8rem; color: var(--muted); }
+  .meta input, .meta textarea {
+    width: 100%; font: inherit; padding: 6px 8px; margin-top: 2px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  }
+  section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 4px 18px 14px; margin-top: 18px;
+  }
+  section h2 { font-size: 1.15rem; margin: 14px 0 4px; display: flex; justify-content: space-between; gap: 8px; }
+  section h2 .count { font-size: .8rem; font-weight: normal; color: var(--muted); white-space: nowrap; }
+  section > p.intro { margin: 0 0 8px; color: var(--muted); }
+  section.done h2 .count { color: var(--ok); }
+  .item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); }
+  .item:first-of-type { border-top: 0; }
+  .item input[type=checkbox] { width: 18px; height: 18px; margin-top: 3px; flex: none; accent-color: var(--ok); }
+  .item .body { flex: 1; min-width: 0; }
+  .item.checked .title { text-decoration: line-through; color: var(--muted); }
+  .item ul, .item ol { margin: 4px 0 0; padding-left: 20px; }
+  .title { font-weight: 600; }
+  .item .body p { margin: 4px 0 0; }
+  .tag { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+  .tag.opt { background: var(--accent-soft); color: var(--accent); }
+  .tag.crit { background: var(--danger-soft); color: var(--danger); }
+  .tag.env { background: var(--code-bg); color: var(--muted); border: 1px solid var(--border); }
+  .note { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 6px 10px; margin: 6px 0 0; border-radius: 0 6px 6px 0; font-size: .9rem; }
+  .note.danger { border-color: var(--danger); background: var(--danger-soft); }
+  .codebox { position: relative; margin: 6px 0 0; }
+  pre {
+    margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px; padding-right: 64px; overflow-x: auto; font: 13px/1.45 Consolas, "Cascadia Mono", monospace;
+  }
+  .codebox button { position: absolute; top: 5px; right: 5px; font-size: .75rem; padding: 2px 8px; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: var(--code-bg); padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; overflow-wrap: normal; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; margin-top: 6px; }
+  th, td { text-align: left; border: 1px solid var(--border); padding: 4px 8px; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .tablewrap { overflow-x: auto; }
+  footer { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+  body[data-amb="H"] .so-p, body[data-amb="P"] .so-h { display: none !important; }
+  @media print {
+    .bar button, .codebox button { display: none; }
+    .bar { position: static; }
+    body { background: #fff; color: #000; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body data-amb="H">
+<div class="wrap">
+
+<header>
+  <h1>Checklist — Versão 2026.11.2: homologação e produção</h1>
+  <p>Leva as entregas de <b>18/11</b> (PDF na folha timbrada), <b>19/11</b> (espaçamento e ABNT, papéis de trabalho, imagens como arquivo) e <b>24/11</b> (arrasto entre informação e constatação, ordem dos itens, Nota de Auditoria Final) sobre a versão em produção, <b>2026.11.1.0.2</b>. Primeiro em homologação; depois, com o mesmo commit, em produção (servidor <code>172.16.253.238</code>).</p>
+  <p>Regras e detalhes: <code>docs/alteracoes-2026-11-18/PLANO-PDF-DOCUMENTOS.md</code>, <code>docs/alteracoes-2026-11-19/PLANO-ESPACAMENTO-ANEXOS-IMAGENS.md</code> e <code>docs/alteracoes-2026-11-24/CORRECAO-ARRASTO-ORDEM-NAF.md</code>. Casos de teste: <code>docs/alteracoes-2026-10-27/TESTES-SISTEMA.html</code>.</p>
+</header>
+
+<div class="bar">
+  <div class="amb" role="group" aria-label="Ambiente">
+    <button type="button" data-amb="H" aria-pressed="true">Homologação</button>
+    <button type="button" data-amb="P" aria-pressed="false">Produção</button>
+  </div>
+  <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+  <span id="progressText">0 de 0</span>
+  <button type="button" onclick="window.print()">Imprimir</button>
+  <button type="button" id="resetBtn">Limpar marcações</button>
+</div>
+
+<div class="meta">
+  <div><label for="m-resp">Responsável</label><input id="m-resp" data-field="resp"></div>
+  <div><label for="m-data">Data da janela</label><input id="m-data" data-field="data" type="date"></div>
+  <div><label for="m-banco">Banco</label><input id="m-banco" data-field="banco" spellcheck="false"></div>
+  <div><label for="m-porta">Porta do backend</label><input id="m-porta" data-field="porta" spellcheck="false"></div>
+  <div><label for="m-backend">Pasta do backend (JAR, application.properties, uploads)</label><input id="m-backend" data-field="backend" spellcheck="false"></div>
+  <div><label for="m-nginx">Pasta do nginx</label><input id="m-nginx" data-field="nginx" placeholder="ex.: C:\nginx-1.xx" spellcheck="false"></div>
+  <div><label for="m-front">Pasta publicada do front (root do nginx)</label><input id="m-front" data-field="front" spellcheck="false"></div>
+  <div><label for="m-pacote">Pasta do pacote no servidor</label><input id="m-pacote" data-field="pacote" placeholder="ex.: C:\temp\pacote-sisaudin" spellcheck="false"></div>
+  <div><label for="m-bk">Pasta do backup (seção 4)</label><input id="m-bk" data-field="pastabackup" placeholder="ex.: C:\backup-sisaudin-20261126-1900" spellcheck="false"></div>
+  <div><label for="m-endereco">Endereço do Sisaudin (nginx)</label><input id="m-endereco" data-field="endereco" spellcheck="false"></div>
+  <div><label for="m-commit">Commit / tag</label><input id="m-commit" data-field="commit" placeholder="v2026.11.2"></div>
+  <div><label for="m-backup">Arquivo de backup do banco</label><input id="m-backup" data-field="backup"></div>
+</div>
+<p style="color:var(--muted);font-size:.85rem;margin:6px 2px 0">Cada ambiente guarda os seus campos e marcações. Banco, porta e pastas são aplicados nos comandos abaixo (inclusive no botão "Copiar").</p>
+
+<!-- 0 -->
+<section>
+  <h2>0. Antes da janela <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c0-codigo"><div class="body">
+    <div class="title">Confirmar de que código saem o JAR e o front <span class="tag crit">crítico</span></div>
+    <p>Este repositório é uma cópia de teste. A produção está na 2026.11.1.0.2 (tag <code>v202611.1.0.2</code>, commit <code>ebb2046</code>). As entregas de 18/11, 19/11 e 24/11 estão no ramo <code>patch-pdf-documentos</code>, que só vai para o <code>main</code> depois de aprovado na homologação. Ele leva também a correção das questões do Planejamento (botões ↑ ↓, commit <code>0d697c9</code>), que <b>não está</b> na tag <code>v202611.1.0.2</code>. Confirmar uma das duas:</p>
+    <ul>
+      <li>a produção roda o código deste repositório até <code>ebb2046</code>, e os artefatos saem daqui (seção 2); ou</li>
+      <li>as três entregas foram levadas para o repositório de produção, e os artefatos saem de lá.</li>
+    </ul>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c0-banco-h"><div class="body">
+    <div class="title">Banco de homologação com uma cópia recente da produção <span class="tag opt">recomendado</span></div>
+    <p>A conversão das imagens (seção 5) mexe nos textos de todos os documentos. Testar sobre os dados reais mostra quanto ela demora e se alguma imagem fica sem converter. Restaurar um dump recente da produção no banco de homologação antes da subida (modo de fazer: seção 3 do <code>docs/alteracoes-2026-10-15/CHECKLIST-HOMOLOGACAO.html</code>).</p>
+    <p>Para testar os papéis de trabalho (PDF-14) com arquivos reais, copiar também a pasta <code>uploads</code> da produção para <code>PASTA_DO_BACKEND\uploads</code>.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c0-homolog"><div class="body">
+    <div class="title">Homologação aprovada com o mesmo commit <span class="tag crit">crítico</span></div>
+    <p>Este checklist feito na aba <b>Homologação</b>, com o <b>mesmo commit/tag</b> que vai para produção (backend e front juntos), e aprovados no <code>TESTES-SISTEMA.html</code>: <b>PDF-01 a PDF-18</b>, <b>ARR-01 a ARR-04</b> e <b>ROT-02</b>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c0-area"><div class="body">
+    <div class="title">Área de auditoria ciente das mudanças de uso</div>
+    <ul>
+      <li>O documento oficial é o do botão <b>"Gerar PDF no Servidor"</b> (folha timbrada). O Ctrl+P do navegador não leva a folha timbrada.</li>
+      <li>Espaço entre parágrafos automático: não é mais preciso deixar linha em branco.</li>
+      <li>Arquivos dos campos de texto passam a se chamar <b>papéis de trabalho</b> e não saem no documento.</li>
+      <li>Imagens coladas no texto vão para o servidor; as antigas são convertidas na subida.</li>
+      <li>Arrastar uma informação para as constatações cria um item novo; arrastar constatação com recomendações para as informações pede confirmação e exclui as recomendações.</li>
+      <li>A Nota de Auditoria Final passa a vir da Nota Preliminar, com o mesmo número.</li>
+    </ul>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c0-janela"><div class="body">
+    <div class="title">Janela combinada e usuários avisados</div>
+    <p>Sistema fora do ar durante a troca (estimar 30 a 45 minutos; a conversão das imagens pode somar alguns minutos, conforme a quantidade da seção 1). Ninguém editando documentos. Avisar que será preciso <b>Ctrl+F5</b> no primeiro acesso.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c0-acesso"><div class="body">
+    <div class="title">Acessos e forma de iniciar o backend anotados</div>
+    <p>Administrador no servidor, MySQL (Workbench), pastas do nginx e do backend. Como o backend é iniciado (serviço, <code>.bat</code>…) e de qual pasta: o <code>application.properties</code> externo e a pasta <code>uploads</code> ficam nela (o backend grava em <code>uploads\</code> relativo à pasta de onde roda).</p>
+  </div></div>
+</section>
+
+<!-- 1 -->
+<section>
+  <h2>1. Consultas no banco do ambiente (dias antes; só leitura) <span class="count"></span></h2>
+  <p class="intro">Nenhuma consulta desta seção altera dados. No Workbench, deixar o banco <code>NOME_DO_BANCO</code> como padrão (duplo clique nele) e rodar com o raio (Execute all), sem selecionar trecho: os scripts de <code>docs/</code> não têm <code>USE</code>. Guardar cada saída: algumas são comparadas depois.</p>
+
+  <div class="item"><input type="checkbox" id="c1-imagens"><div class="body">
+    <div class="title">Quantas imagens em base64 serão convertidas</div>
+    <div class="codebox"><pre><code>USE NOME_DO_BANCO;
+SET SESSION group_concat_max_len = 1000000;
+SELECT GROUP_CONCAT(CONCAT('SELECT ''', c.table_name, '.', c.column_name, ''' coluna, COUNT(*) registros FROM `', c.table_name, '` WHERE `', c.column_name, '` LIKE ''%data:image/%;base64,%''') SEPARATOR ' UNION ALL ')
+  INTO @q FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+ WHERE c.table_schema = DATABASE() AND t.table_type = 'BASE TABLE' AND c.data_type IN ('text', 'mediumtext', 'longtext');
+SET @q = CONCAT('SELECT coluna, registros FROM (', @q, ') x WHERE registros &gt; 0 UNION ALL SELECT ''TOTAL'', COALESCE(SUM(registros), 0) FROM (', @q, ') y');
+PREPARE st FROM @q; EXECUTE st; DEALLOCATE PREPARE st;</code></pre></div>
+    <p>Lista as colunas com imagem dentro do texto e o total de registros. Anotar o <b>TOTAL</b>: na seção 5, a conversão tem de informar o mesmo número de registros, e na seção 6 esta consulta tem de dar 0. No banco local eram 17 registros (37 imagens).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-colunas"><div class="body">
+    <div class="title">Colunas que a subida vai criar ou alterar</div>
+    <div class="codebox"><pre><code>SELECT table_name, column_name, data_type FROM information_schema.columns
+ WHERE table_schema = 'NOME_DO_BANCO'
+   AND ((table_name IN ('relatorio_recomendacao', 'nota_preliminar_recomendacao') AND column_name = 'ordem')
+     OR (table_name IN ('solicitacao', 'comunicacao') AND column_name IN ('orientacoes_gerais', 'informacoes_solicitadas')))
+ ORDER BY table_name, column_name;</code></pre></div>
+    <ul>
+      <li><code>relatorio_recomendacao.ordem</code> não deve aparecer: é criada na subida.</li>
+      <li><code>nota_preliminar_recomendacao.ordem</code> já existe no banco local, sem uso. <b>Anotar se aparece</b>: se não aparecer, a subida cria 2 colunas em vez de 1 (seção 5).</li>
+      <li>As três colunas de <code>solicitacao</code> e <code>comunicacao</code> devem estar como <code>text</code>; a conversão as passa a <code>longtext</code>.</li>
+    </ul>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-sobrescritos"><div class="body">
+    <div class="title"><code>docs/alteracoes-2026-11-24/verificar-itens-sobrescritos.sql</code></div>
+    <p>Procura documentos que o defeito do arrasto (corrigido nesta versão) já possa ter estragado: constatação com título de informação (ou o contrário) e final com mais constatações que o preliminar.</p>
+    <p class="so-p">Passar a saída à área: cada linha é só suspeita, e a correção não recupera casos antigos (só o backup).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-naf"><div class="body">
+    <div class="title"><code>docs/alteracoes-2026-11-24/verificar-nota-final.sql</code></div>
+    <p>Lista as Notas de Auditoria Finais criadas vazias ou sem número pelo defeito antigo. A correção vale para as novas; para as já criadas, a área decide (excluir e criar de novo, ou só acertar o número; o script tem o exemplo).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-previa-anexos"><div class="body">
+    <div class="title"><code>docs/alteracoes-2026-11-24/previa-anexos-por-id.sql</code> <span class="tag opt">para o próximo plano</span></div>
+    <p>Não é usada nesta versão. Mostra como os papéis de trabalho seriam ligados no modelo novo (<code>PLANO-ANEXOS-POR-ID.md</code>). Rodar agora adianta a decisão da área sobre os casos "conferir".</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-disco"><div class="body">
+    <div class="title">Espaço em disco na pasta do backend</div>
+    <div class="codebox"><pre><code>Get-PSDrive (Split-Path -Qualifier "PASTA_DO_BACKEND").TrimEnd(':') | Select-Object Name, @{n='Livre(GB)';e={[math]::Round($_.Free/1GB,1)}}
+"uploads (MB): " + [math]::Round((Get-ChildItem "PASTA_DO_BACKEND\uploads" -Recurse -File | Measure-Object Length -Sum).Sum/1MB,1)</code></pre></div>
+    <p>A conversão grava as imagens em <code>uploads\imagens</code>, e o backup da seção 4 copia a pasta <code>uploads</code> inteira. Precisa de espaço livre de pelo menos duas vezes o tamanho de <code>uploads</code>.</p>
+  </div></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2>2. Gerar os artefatos (máquina de desenvolvimento) <span class="count"></span></h2>
+  <p class="intro so-p">Em produção, usar <b>os mesmos artefatos</b> aprovados na homologação (mesmo commit). Se for preciso gerar de novo, repetir esta seção a partir da tag e conferir que nada mudou.</p>
+
+  <div class="item"><input type="checkbox" id="c2-versoes"><div class="body">
+    <div class="title">Página "Versões do Sisaudin" atualizada <span class="tag crit">crítico</span></div>
+    <p>A versão <b>2026.11.2</b> já está no <b>início</b> da lista <code>VERSOES</code> em <code>frontend/src/data/versoes.js</code>, com as três entregas. Antes do commit:</p>
+    <ul>
+      <li>trocar a <code>data</code> (hoje <code>'18/11/2026'</code>, provisória) pela data da implantação em produção;</li>
+      <li>reler o texto (é o que os usuários veem em <b>Sisaudin &gt; Versões do Sisaudin</b>);</li>
+      <li>conferir que <code>frontend/public/config-sisaudin.js</code> tem o endereço atual do sistema de solicitação de mudanças: ele vai no build e substitui o do servidor.</li>
+    </ul>
+    <div class="codebox"><pre><code>Select-String -Path frontend\src\data\versoes.js -Pattern "versao: '|data: '" | Select-Object -First 4 | ForEach-Object { $_.Line.Trim() }
+Select-String -Path frontend\public\config-sisaudin.js -Pattern 'urlSolicitacoes' | ForEach-Object { $_.Line.Trim() }</code></pre></div>
+    <p>A primeira versão listada tem de ser a <code>2026.11.2</code>: é ela que a página mostra como "Atual".</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c2-commit"><div class="body">
+    <div class="title">Commit no ramo <code>patch-pdf-documentos</code> (sem tag) <span class="tag crit">crítico</span></div>
+    <p>Antes de gerar os artefatos da homologação: o build tem de sair de código commitado, para saber exatamente o que foi testado. <b>Não</b> fazer merge no <code>main</code> nem pôr tag agora (isso é depois da aprovação, aba Produção).</p>
+    <div class="codebox"><pre><code>$g = (Get-ChildItem "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe" | Select-Object -Last 1).FullName
+&amp; $g branch --show-current
+&amp; $g status --short
+&amp; $g add -A
+&amp; $g commit -F docs\alteracoes-2026-11-25\COMMIT.txt
+&amp; $g status --short
+&amp; $g log -1 --oneline</code></pre></div>
+    <p>O ramo tem de ser <code>patch-pdf-documentos</code>. Antes do <code>add -A</code>, ver no <code>status</code> que não entra nada indevido (arquivos de teste, <code>.env</code>, dumps). <code>status</code> vazio depois do commit. Anotar o commit no topo. Correção pedida na homologação: novo commit no mesmo ramo e repetir os testes afetados.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c2-merge"><div class="body">
+    <div class="title">Merge no <code>main</code> e tag <code>v2026.11.2</code> <span class="tag crit">crítico</span></div>
+    <p>Só com a homologação aprovada. O <code>main</code> passa a ter exatamente o commit aprovado; a tag vai nele.</p>
+    <div class="codebox"><pre><code>$g = (Get-ChildItem "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe" | Select-Object -Last 1).FullName
+&amp; $g status --short
+&amp; $g checkout main
+&amp; $g merge --ff-only patch-pdf-documentos
+&amp; $g tag -a v2026.11.2 -m "Versão 2026.11.2"
+&amp; $g tag --contains 0d697c9
+&amp; $g log -1 --oneline</code></pre></div>
+    <p><code>status</code> vazio antes de trocar de ramo. O <code>merge --ff-only</code> recusa se o <code>main</code> mudou desde 19/11: nesse caso, parar e ver o que entrou. O <code>tag --contains 0d697c9</code> tem de listar <code>v2026.11.2</code> (correção do Planejamento). O commit do <code>main</code> tem de ser o mesmo aprovado na homologação.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c2-parar"><div class="body">
+    <div class="title">Backend local parado</div>
+    <p>O build escreve em <code>backend\target</code>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c2-front"><div class="body">
+    <div class="title">Front no modo <code>nginx</code></div>
+    <div class="codebox"><pre><code>cd frontend
+npx.cmd vite build --mode nginx
+(Select-String -Path dist\assets\*.js -Pattern 'sisaudin.ghc.com.br','localhost:8080' -SimpleMatch).Count
+(Select-String -Path dist\assets\*.js -Pattern '/imagens','page-sumario','Ao virar' -SimpleMatch | Select-Object -Unique Pattern).Count</code></pre></div>
+    <ul>
+      <li>primeira contagem (endereço fixo no front): <b>0</b>. O front chama a API pelo endereço relativo <code>/api</code>;</li>
+      <li>segunda (um texto de cada entrega: envio de imagens, sumário do PDF, aviso do arrasto): <b>3</b>.</li>
+    </ul>
+    <p>Não usar <code>npm run build</code> (gera o front com o endereço fixo).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c2-jar"><div class="body">
+    <div class="title">JAR só com a API</div>
+    <div class="codebox"><pre><code>cd ..\backend
+.\mvnw.cmd clean package -DskipTests</code></pre></div>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c2-confere-jar"><div class="body">
+    <div class="title">Conferir que o JAR tem as entregas</div>
+    <div class="codebox"><pre><code>Add-Type -A System.IO.Compression.FileSystem
+$z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path target\sisaudin-0.0.1-SNAPSHOT.jar))
+"folha timbrada: " + [bool]$z.GetEntry('BOOT-INF/classes/timbrado/cabecalho.png')
+"imagens: " + [bool]$z.GetEntry('BOOT-INF/classes/sisaudin/controller/ImagemDocumentoController.class')
+"conversao das imagens: " + [bool]$z.GetEntry('BOOT-INF/classes/sisaudin/config/ImagensDocumentoMigration.class')
+"arrasto e ordem: " + [bool]$z.GetEntry('BOOT-INF/classes/sisaudin/service/cadastroBasico/MesclaItensDocumento.class')
+"front dentro do JAR (deve ser False): " + [bool]$z.GetEntry('BOOT-INF/classes/static/index.html')
+$z.Dispose()</code></pre></div>
+    <p>As quatro primeiras: <b>True</b>; a última: <b>False</b>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c2-pacote"><div class="body">
+    <div class="title">Pacote para o servidor</div>
+    <ul>
+      <li>o JAR;</li>
+      <li>a pasta <code>frontend\dist</code>;</li>
+      <li>os scripts da seção 1, para repetir as conferências.</li>
+    </ul>
+    <p>O <code>application.properties</code> externo já existe no servidor e não muda (só o <code>show-sql</code> na primeira subida, seção 3). O <code>nginx.conf</code> não muda.</p>
+  </div></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2>3. Servidor e configuração (conferir) <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c3-props"><div class="body">
+    <div class="title"><code>application.properties</code> externo <span class="tag crit">crítico</span></div>
+    <div class="codebox"><pre><code>Test-Path "PASTA_DO_BACKEND\application.properties"
+Select-String -Path "PASTA_DO_BACKEND\application.properties" -Pattern 'ddl-auto','seeder','show-sql','datasource.url','server.port' | ForEach-Object { $_.Line }</code></pre></div>
+    <div class="tablewrap"><table>
+      <tr><th>Chave</th><th>Valor esperado</th><th>Por quê</th></tr>
+      <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>update</code></td><td>Cria a coluna <code>ordem</code> das recomendações.</td></tr>
+      <tr><td><code>app.seeder.enabled</code></td><td><code>false</code></td><td>A carga inicial não roda.</td></tr>
+      <tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code> na primeira subida</td><td>Mostra os comandos de estrutura para a conferência da seção 5; <code>false</code> depois.</td></tr>
+      <tr><td><code>spring.datasource.url</code></td><td><code>…/NOME_DO_BANCO…</code></td><td>—</td></tr>
+      <tr><td><code>server.port</code></td><td><code>PORTA_BACKEND</code></td><td>= <code>proxy_pass</code> do nginx.</td></tr>
+    </table></div>
+    <p class="note danger">Se o primeiro comando der <code>False</code>, o backend usaria a configuração de dentro do JAR (com <code>app.seeder.enabled=true</code>). Não seguir sem o arquivo externo.</p>
+    <p>O usuário do banco precisa de permissão de <code>ALTER</code>: a conversão muda o tipo de três colunas.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c3-chromium"><div class="body">
+    <div class="title">Chromium do Playwright instalado (geração de PDF)</div>
+    <div class="codebox"><pre><code>Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Directory | Select-Object Name</code></pre></div>
+    <p>Rodar com o <b>mesmo usuário Windows</b> que executa o backend. Deve haver uma pasta <code>chromium-…</code>. O Playwright continua na versão 1.41: se o "Gerar PDF no Servidor" já funciona hoje neste ambiente, não há nada a instalar. Senão, seção 6 do <code>docs/alteracoes-2026-10-15/CHECKLIST-HOMOLOGACAO.html</code>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c3-fonte"><div class="body">
+    <div class="title">Fonte Calibri no servidor</div>
+    <div class="codebox"><pre><code>Test-Path C:\Windows\Fonts\calibri.ttf, C:\Windows\Fonts\calibrib.ttf</code></pre></div>
+    <p>Os dois <b>True</b>. O PDF usa a Calibri no texto e no rodapé; sem ela, o Chromium troca a fonte e a paginação muda. Em servidor Linux, instalar a Carlito (pacote <code>fonts-crosextra-carlito</code>), que tem as mesmas medidas.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c3-nginx"><div class="body">
+    <div class="title">nginx repassa <code>/uploads</code> ao backend</div>
+    <div class="codebox"><pre><code>Select-String -Path "PASTA_DO_NGINX\conf\nginx.conf" -Pattern 'location','proxy_pass','root','client_max_body_size' | ForEach-Object { $_.Line.Trim() }</code></pre></div>
+    <p>Esperado um <code>location</code> com <code>api|uploads</code> e <code>proxy_pass http://127.0.0.1:PORTA_BACKEND;</code>. As imagens do texto passam a ser lidas em <code>/uploads/imagens/…</code>. Anotar o <code>root</code> (pasta publicada do front, seção 7) e o <code>client_max_body_size</code>: o "Gerar PDF no Servidor" envia o HTML do documento inteiro; se ele estiver abaixo de <code>50m</code>, documentos grandes podem dar erro 413.</p>
+  </div></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2>4. Parar e fazer backup <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c4-parar"><div class="body">
+    <div class="title">Parar o backend atual</div>
+    <div class="codebox"><pre><code>netstat -ano | findstr ":PORTA_BACKEND"</code></pre></div>
+    <p>Sem linha <code>LISTENING</code>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c4-db"><div class="body">
+    <div class="title">Backup do banco <span class="tag crit">obrigatório</span></div>
+    <div class="codebox"><pre><code>mysqldump -u root -p --single-transaction --routines --triggers --events NOME_DO_BANCO &gt; NOME_DO_BANCO_ANTES_2026.11.2.sql</code></pre></div>
+    <p>Última linha do arquivo: <code>-- Dump completed on …</code>. Anotar o nome no topo. A conversão reescreve os textos que têm imagem: este backup é o único jeito de voltar a eles.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c4-arquivos"><div class="body">
+    <div class="title">Backup de <code>uploads</code>, JAR, configuração e front <span class="tag crit">obrigatório</span></div>
+    <div class="codebox"><pre><code>$bk = "C:\backup-sisaudin-$(Get-Date -Format yyyyMMdd-HHmm)"; New-Item -ItemType Directory $bk | Out-Null
+Copy-Item "PASTA_DO_BACKEND\*.jar" $bk
+Copy-Item "PASTA_DO_BACKEND\application.properties" $bk
+robocopy "PASTA_DO_BACKEND\uploads" "$bk\uploads" /E /NFL /NDL
+robocopy "PASTA_DO_FRONT" "$bk\html" /E /NFL /NDL
+$bk</code></pre></div>
+    <p>Anotar a pasta no topo (campo "Pasta do backup"). Os papéis de trabalho e as imagens ficam em <code>uploads</code>, que a conversão vai alterar.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c4-contagem"><div class="body">
+    <div class="title">Contagem de linhas antes (guardar a saída)</div>
+    <div class="codebox"><pre><code>SELECT 'relatorio_preliminar' t, COUNT(*) n FROM NOME_DO_BANCO.relatorio_preliminar
+UNION ALL SELECT 'relatorio_final', COUNT(*) FROM NOME_DO_BANCO.relatorio_final
+UNION ALL SELECT 'relatorio_constatacao', COUNT(*) FROM NOME_DO_BANCO.relatorio_constatacao
+UNION ALL SELECT 'relatorio_recomendacao', COUNT(*) FROM NOME_DO_BANCO.relatorio_recomendacao
+UNION ALL SELECT 'nota_preliminar', COUNT(*) FROM NOME_DO_BANCO.nota_preliminar
+UNION ALL SELECT 'nota_final', COUNT(*) FROM NOME_DO_BANCO.nota_final
+UNION ALL SELECT 'anexo_documento', COUNT(*) FROM NOME_DO_BANCO.anexo_documento
+UNION ALL SELECT 'sisaudin_migracao', COUNT(*) FROM NOME_DO_BANCO.sisaudin_migracao;</code></pre></div>
+  </div></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2>5. Subir o backend novo <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c5-copiar"><div class="body">
+    <div class="title">Trocar o JAR</div>
+    <div class="codebox"><pre><code>cd "PASTA_DO_BACKEND"
+Copy-Item "CAMINHO_DO_PACOTE\sisaudin-0.0.1-SNAPSHOT.jar" . -Force</code></pre></div>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c5-subir"><div class="body">
+    <div class="title">Primeira subida gravando o console</div>
+    <div class="codebox"><pre><code>cd "PASTA_DO_BACKEND"
+cmd /c "java -jar sisaudin-0.0.1-SNAPSHOT.jar &gt; subida-2026.11.2.txt 2&gt;&amp;1"</code></pre></div>
+    <p>As linhas da conversão saem só no console. Por isso, nesta primeira subida, o backend é iniciado <b>à mão</b>, num PowerShell aberto na pasta do backend, com a saída gravada no arquivo. A janela fica parada enquanto o backend estiver no ar; não fechar. Se o backend roda como serviço do Windows, deixar o serviço parado agora e voltar a ele depois da seção 8 (a conversão não roda de novo).</p>
+    <p>Para acompanhar, em <b>outra</b> janela:</p>
+    <div class="codebox"><pre><code>Get-Content "PASTA_DO_BACKEND\subida-2026.11.2.txt" -Wait -Tail 40</code></pre></div>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c5-log"><div class="body">
+    <div class="title">Conferir a subida <span class="tag crit">crítico</span></div>
+    <p>Depois de <code>Started SisaudinApplication</code>, noutra janela:</p>
+    <div class="codebox"><pre><code>$f = "PASTA_DO_BACKEND\subida-2026.11.2.txt"
+"subiu: " + (Select-String $f -Pattern 'Started SisaudinApplication' -CaseSensitive -Quiet)
+"erros de DDL: " + (Select-String $f -Pattern 'Error executing DDL' -SimpleMatch | Measure-Object).Count
+"create table: " + (Select-String $f -Pattern '^Hibernate: create table ' | Measure-Object).Count
+"add column: " + (Select-String $f -Pattern '^Hibernate: alter table .* add column ' | Measure-Object).Count
+Select-String $f -Pattern '^Hibernate: alter table .* add column ' | ForEach-Object { $_.Line }
+"chaves: " + (Select-String $f -Pattern '^Hibernate: alter table .* add constraint ' | Measure-Object).Count
+"drop: " + (Select-String $f -Pattern '^Hibernate: (drop|alter table .* drop) ' | Measure-Object).Count
+"--- conversao:"; Select-String $f -Pattern 'ImagensDocumentoMigration' -SimpleMatch | ForEach-Object { $_.Line }</code></pre></div>
+    <p>Esperado (simulado em 25/11 sobre um banco no estado da 2026.11.1):</p>
+    <ul>
+      <li><code>subiu: True</code>, <code>erros de DDL: 0</code>, <code>create table: 0</code>, <code>chaves: 0</code>, <code>drop: 0</code>;</li>
+      <li><code>add column: 1</code> — <code>alter table relatorio_recomendacao add column ordem integer</code>. Serão <b>2</b> (também <code>nota_preliminar_recomendacao</code>) se a seção 1 mostrou que essa coluna não existia;</li>
+      <li>2 linhas <code>[ImagensDocumentoMigration]</code>:
+        <ul>
+          <li><code>2026-11-colunas-texto-longtext:</code> as três colunas <code>TEXT -&gt; LONGTEXT</code>;</li>
+          <li><code>2026-11-imagens-base64-para-arquivo:</code> <code>N imagem(ns) gravada(s) como arquivo em R registro(s); 0 mantida(s) em base64</code>. <b>R</b> igual ao TOTAL da seção 1.</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="note">"M mantida(s) em base64" maior que 0: imagens com formato não aceito ou conteúdo inválido. Continuam no texto como antes (nada se perde), mas podem impedir o salvamento daquele documento. Anotar e seguir.</p>
+    <p class="note danger">Erro de DDL, <code>APPLICATION FAILED</code> ou linha "falhou e será tentada de novo": parar e ir para a seção 10. (Etapa que falha não fica registrada e é tentada de novo na próxima subida.)</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c5-api"><div class="body">
+    <div class="title">API e imagens respondem na própria máquina</div>
+    <div class="codebox"><pre><code>(Invoke-WebRequest http://127.0.0.1:PORTA_BACKEND/api/notas-final -UseBasicParsing).StatusCode
+$img = Get-ChildItem "PASTA_DO_BACKEND\uploads\imagens" -File | Select-Object -First 1
+if ($img) { (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$($img.Name)" -UseBasicParsing).StatusCode } else { "sem imagens convertidas" }</code></pre></div>
+    <p>Esperado <b>200</b> e <b>200</b>. A imagem é lida sem login (só a pasta <code>uploads/imagens</code> é liberada assim).</p>
+  </div></div>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2>6. Conferir no banco e em <code>uploads</code> <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c6-registro"><div class="body">
+    <div class="title">Registro das etapas da conversão</div>
+    <div class="codebox"><pre><code>SELECT nome, executada_em, resumo FROM NOME_DO_BANCO.sisaudin_migracao
+ WHERE nome IN ('2026-11-colunas-texto-longtext', '2026-11-imagens-base64-para-arquivo');</code></pre></div>
+    <p><b>2 linhas</b>, com os mesmos resumos da seção 5.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c6-base64"><div class="body">
+    <div class="title">Nenhuma imagem em base64 restante</div>
+    <p>Repetir a consulta "Quantas imagens em base64" da seção 1. Esperado <b>TOTAL 0</b> (ou o número de "mantidas" da seção 5).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c6-colunas"><div class="body">
+    <div class="title">Colunas</div>
+    <p>Repetir a consulta "Colunas" da seção 1: <code>relatorio_recomendacao.ordem</code> e <code>nota_preliminar_recomendacao.ordem</code> presentes; as três de <code>solicitacao</code>/<code>comunicacao</code> como <code>longtext</code>.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c6-arquivos"><div class="body">
+    <div class="title">Arquivos de imagem gravados</div>
+    <div class="codebox"><pre><code>(Get-ChildItem "PASTA_DO_BACKEND\uploads\imagens" -File | Measure-Object).Count</code></pre></div>
+    <p>Até o número N de imagens da seção 5 (imagens repetidas viram um arquivo só; no banco local, 37 imagens viraram 24 arquivos).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c6-contagem"><div class="body">
+    <div class="title">Mesma contagem de linhas de antes</div>
+    <p>Repetir a contagem da seção 4: tudo igual, exceto <code>sisaudin_migracao</code>, com <b>2 linhas a mais</b>. A conversão não cria nem apaga documentos.</p>
+  </div></div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2>7. Publicar o front <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c7-copiar"><div class="body">
+    <div class="title">Copiar o <code>dist</code> para a pasta do <code>root</code></div>
+    <div class="codebox"><pre><code>robocopy "CAMINHO_DO_PACOTE\dist" "PASTA_DO_FRONT" /MIR
+(Get-Item "PASTA_DO_FRONT\index.html").LastWriteTime</code></pre></div>
+    <p>A pasta é a do <code>root</code> do <code>nginx.conf</code> (seção 3). A data do <code>index.html</code> tem de ser a do build. Não precisa recarregar o nginx (o <code>index.html</code> vai sem cache).</p>
+    <p class="note">O <code>/MIR</code> substitui o <code>config-sisaudin.js</code> da pasta pelo do build. Se o endereço do sistema de solicitações foi trocado direto no servidor, levar a troca antes para <code>frontend/public/config-sisaudin.js</code> (seção 2).</p>
+  </div></div>
+</section>
+
+<!-- 8 -->
+<section>
+  <h2>8. Testes no navegador <span class="count"></span></h2>
+  <p class="intro">Em <code>ENDERECO_SISAUDIN</code>, com <b>Ctrl+F5</b> e a aba Rede aberta (F12). <span class="so-h">Na homologação, os testes podem criar e alterar documentos.</span><span class="so-p">Em produção, preferir abrir documentos existentes e gerar PDF; só arrastar ou reordenar com a área de acordo, num documento em edição.</span></p>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-pdf"><div class="body">
+    <div class="title">Suíte "PDF na folha timbrada": PDF-01 a PDF-18 <span class="tag crit">crítico</span></div>
+    <p>No <code>TESTES-SISTEMA.html</code>, grupo 11. Comparar a prévia e o PDF do servidor nas 10 telas (RAI-P, RAI-F, NA-P, NA-F, Nota Técnica, Parecer, SAI, OS, CA e Planejamento): folha timbrada, "Versão Preliminar" só nas preliminares, "Página X de Y", sumário com as páginas certas, espaçamento, imagens antigas convertidas, papéis de trabalho e anexos.</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-arr"><div class="body">
+    <div class="title">Suíte "Arrastar itens e ordem": ARR-01 a ARR-04, e ROT-02 <span class="tag crit">crítico</span></div>
+    <p>No <code>TESTES-SISTEMA.html</code>, grupo 12 e caso ROT-02 (Nota de Auditoria Final criada da preliminar, com número e ano).</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-grande"><div class="body">
+    <div class="title">PDF de um relatório grande</div>
+    <p>Gerar o PDF do maior RAI ou REAI do banco (100 páginas ou mais). No banco local, um RAI de 108 páginas levou cerca de 55 s. Não deve dar erro de tempo esgotado nem 413 (seção 3). Gerar dois PDFs ao mesmo tempo, de duas abas: os dois saem (um espera o outro).</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-regressao"><div class="body">
+    <div class="title">Regressão: salvar e excluir</div>
+    <p>Grupos SAV (salvamento automático) e EXC (excluir documentos pela lista de itens) do <code>TESTES-SISTEMA.html</code>, e salvar um Planejamento (PLA-01).</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c8p-abrir"><div class="body">
+    <div class="title">Abrir documentos existentes (PDF-13, PDF-14, PDF-18)</div>
+    <p>Um RAI-P, um RAI-F, uma NA-P e uma NA-F: rótulos "Informação 01", "Constatação 01", "Recomendação 01"; "+ Papel de trabalho (N)" com os arquivos de antes; imagens que estavam no texto aparecem. A ordem das constatações e recomendações é a de antes.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c8p-pdf"><div class="body">
+    <div class="title">"Gerar PDF no Servidor" de documentos existentes <span class="tag crit">crítico</span></div>
+    <p>De um RAI-F (ou REAI-F), de uma NA-P e de uma SAI: folha timbrada (capa sem ela), "Versão Preliminar" só na NA-P, "Página X de Y", sumário com as páginas certas, imagens no lugar. Na aba Rede, <code>POST /api/pdf/…</code> responde 200.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c8p-ordem"><div class="body">
+    <div class="title">Ordem gravada (ARR-03) <span class="tag opt">com a área</span></div>
+    <p>Num documento em edição, com a área de acordo: trocar duas recomendações de lugar, esperar "Salvo às hh:mm", recarregar e conferir a ordem nova; desfazer em seguida.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c8-rede"><div class="body">
+    <div class="title">Chamadas pela rede</div>
+    <p>Na aba Rede, filtrar por <code>imagens</code>: as imagens vêm de <code>/uploads/imagens/…</code> com 200. Nenhuma chamada vai direto à porta <code>PORTA_BACKEND</code> nem a outro endereço que não o do Sisaudin.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c8-versoes"><div class="body">
+    <div class="title">Página "Versões do Sisaudin"</div>
+    <p>Menu <b>Sisaudin &gt; Versões do Sisaudin</b>: a <b>2026.11.2</b> no topo, marcada como "Atual", com a data da implantação e os grupos das três entregas (PDF, espaçamento, formulário, papéis de trabalho, imagens, editor, arrastar e ordem, Nota de Auditoria Final, prévia em outra janela). <b>Solicitar Mudanças</b> abre o sistema de solicitações. Se aparecer a versão anterior: Ctrl+F5, ou faltou o item da seção 2.</p>
+  </div></div>
+</section>
+
+<!-- 9 -->
+<section>
+  <h2>9. Encerramento <span class="count"></span></h2>
+
+  <div class="item"><input type="checkbox" id="c9-showsql"><div class="body">
+    <div class="title">Desligar o registro de SQL <span class="tag opt">recomendado</span></div>
+    <p>Em <code>PASTA_DO_BACKEND\application.properties</code>, trocar <code>spring.jpa.show-sql=true</code> por <code>false</code>, salvar e reiniciar o backend (pelo serviço, se for o caso) fora do horário de uso. A conversão não roda de novo.</p>
+    <div class="codebox"><pre><code>Select-String -Path "PASTA_DO_BACKEND\application.properties" -Pattern 'show-sql'</code></pre></div>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c9h-aprovar"><div class="body">
+    <div class="title">Resultado da homologação registrado</div>
+    <p>Casos aprovados e reprovados anotados no <code>TESTES-SISTEMA.html</code> (ou impresso). Reprovado: corrigir, commitar no <code>patch-pdf-documentos</code> e repetir este checklist com o commit novo. Aprovado: anotar a data e o commit que vão para a produção (merge e tag na seção 2, aba Produção).</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c9p-area"><div class="body">
+    <div class="title">Saídas da seção 1 entregues à área</div>
+    <p>Suspeitos de itens sobrescritos (<code>verificar-itens-sobrescritos.sql</code>) e Notas de Auditoria Finais vazias ou sem número (<code>verificar-nota-final.sql</code>), para a área decidir caso a caso.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c9p-avisar"><div class="body">
+    <div class="title">Avisar os usuários</div>
+    <p>Sistema de volta; <b>Ctrl+F5</b> no primeiro acesso; as novidades estão em <b>Sisaudin &gt; Versões do Sisaudin</b>. Destacar: o documento oficial é o "Gerar PDF no Servidor"; não é mais preciso deixar linha em branco entre parágrafos; permitir pop-ups para a prévia em outra janela.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c9-monitorar"><div class="body">
+    <div class="title">Acompanhar o log nos primeiros dias</div>
+    <p>Procurar <code>ERROR</code>, <code>Exception</code>, <code>PdfGenerator</code>, <code>Playwright</code>, <code>TimeoutError</code> e respostas <code>413</code>. "Não salva" num documento com imagem: ver se a imagem ficou em base64 (seção 5) ou se a tela antiga está em cache (Ctrl+F5).</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c9p-versao"><div class="body">
+    <div class="title">Registrar a versão</div>
+    <p>Tag <code>v2026.11.2</code> enviada ao repositório; versão, data e responsável anotados. Se a data da implantação mudou em relação à da página Versões do Sisaudin, corrigir em <code>frontend/src/data/versoes.js</code> e levar na próxima publicação do front.</p>
+  </div></div>
+
+  <div class="meta" style="margin-top:8px">
+    <div style="grid-column:1/-1"><label for="m-obs">Observações</label>
+      <textarea id="m-obs" data-field="obs" rows="5"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section>
+  <h2>10. Plano de volta (se algo crítico falhar) <span class="count"></span></h2>
+  <p class="intro">Voltar se: o backend não sobe, há erro de DDL, uma etapa da conversão falha, o PDF não é gerado ou os documentos não abrem ou não salvam.</p>
+
+  <div class="item"><input type="checkbox" id="c10-backend"><div class="body">
+    <div class="title">Backend e front anteriores</div>
+    <div class="codebox"><pre><code>netstat -ano | findstr ":PORTA_BACKEND"
+Copy-Item "PASTA_DO_BACKUP\sisaudin-0.0.1-SNAPSHOT.jar" "PASTA_DO_BACKEND\" -Force
+robocopy "PASTA_DO_BACKUP\html" "PASTA_DO_FRONT" /MIR</code></pre></div>
+    <p>Parar o backend novo antes; subir o anterior como de costume.</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c10-banco"><div class="body">
+    <div class="title">Banco: restaurar o backup <span class="tag crit">quase sempre necessário</span></div>
+    <p>A versão anterior <b>não mostra as imagens convertidas</b>: os textos passaram a apontar para <code>/uploads/imagens/…</code>, que ela só entrega com login (o <code>&lt;img&gt;</code> não manda). Por isso, se a conversão já rodou, restaurar o backup da seção 4:</p>
+    <div class="codebox"><pre><code>mysql -u root -p NOME_DO_BANCO &lt; NOME_DO_BANCO_ANTES_2026.11.2.sql</code></pre></div>
+    <ul>
+      <li>perde-se o que foi gravado depois da subida;</li>
+      <li>a coluna <code>ordem</code> e as colunas <code>LONGTEXT</code> voltam ao estado anterior junto com o backup (e não atrapalhariam a versão anterior se ficassem);</li>
+      <li>a pasta <code>uploads\imagens</code> pode ficar: a versão anterior não a usa, e numa nova subida da 2026.11.2 os mesmos arquivos são reaproveitados.</li>
+    </ul>
+    <p>Só dá para voltar <b>sem</b> restaurar se nenhum documento tinha imagem (TOTAL 0 na seção 1).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c10-uploads"><div class="body">
+    <div class="title"><code>uploads</code></div>
+    <p>A conversão só acrescenta arquivos em <code>uploads\imagens</code>; os papéis de trabalho não são mexidos. Restaurar a pasta do backup só se algo tiver sido apagado por engano.</p>
+  </div></div>
+</section>
+
+<footer>
+  As marcações e os campos ficam salvos apenas neste navegador, separados por ambiente. Para registrar oficialmente, use <b>Imprimir</b> (pode salvar como PDF).
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var KEY = 'sisaudin-checklist-2026.11.2';
+  var PADRAO = {
+    H: { banco: 'sisaudin_homolog_v6', porta: '8081', backend: 'C:\\sisaudin-homolog', front: '', endereco: '' },
+    P: { banco: 'sisaudin_novo_v10', porta: '8080', backend: '', front: '', endereco: 'http://172.16.253.238' }
+  };
+  var TOKENS = {
+    banco: 'NOME_DO_BANCO', porta: 'PORTA_BACKEND', backend: 'PASTA_DO_BACKEND', nginx: 'PASTA_DO_NGINX',
+    front: 'PASTA_DO_FRONT', pacote: 'CAMINHO_DO_PACOTE', pastabackup: 'PASTA_DO_BACKUP', endereco: 'ENDERECO_SISAUDIN'
+  };
+  var state = { amb: 'H', H: { checks: {}, fields: {} }, P: { checks: {}, fields: {} } };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); if (s && s.H && s.P) state = s; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function atual() { return state[state.amb]; }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.item input[type=checkbox]'));
+  var fields = Array.prototype.slice.call(document.querySelectorAll('[data-field]'));
+  var codes = Array.prototype.slice.call(document.querySelectorAll('code'));
+  codes.forEach(function (c) { c.setAttribute('data-original', c.textContent); });
+
+  function refresh() {
+    var done = 0, total = 0;
+    boxes.forEach(function (b) {
+      var item = b.closest('.item');
+      item.classList.toggle('checked', b.checked);
+      if (getComputedStyle(item).display === 'none') return;
+      total++; if (b.checked) done++;
+    });
+    document.getElementById('progressFill').style.width = (total ? done / total * 100 : 0) + '%';
+    document.getElementById('progressText').textContent = done + ' de ' + total + ' concluídos';
+    document.querySelectorAll('section').forEach(function (s) {
+      var n = 0, t = 0;
+      s.querySelectorAll('.item').forEach(function (it) {
+        if (getComputedStyle(it).display === 'none') return;
+        t++; if (it.querySelector('input[type=checkbox]').checked) n++;
+      });
+      var c = s.querySelector('h2 .count'); if (c) c.textContent = n + '/' + t;
+      s.classList.toggle('done', t > 0 && n === t);
+    });
+  }
+  function valor(k) {
+    var v = (atual().fields[k] || '').trim();
+    if (!v) v = (PADRAO[state.amb][k] || '');
+    v = v.replace(/[\\\/]+$/, '');
+    if (k === 'banco') v = v.replace(/[^A-Za-z0-9_$]/g, '');
+    if (k === 'porta') v = v.replace(/[^0-9]/g, '');
+    return v;
+  }
+  function aplicar() {
+    codes.forEach(function (c) {
+      var t = c.getAttribute('data-original');
+      Object.keys(TOKENS).forEach(function (k) { var v = valor(k); if (v) t = t.split(TOKENS[k]).join(v); });
+      c.textContent = t;
+    });
+  }
+  function carregar() {
+    document.body.setAttribute('data-amb', state.amb);
+    document.querySelectorAll('.amb button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-amb') === state.amb)); });
+    boxes.forEach(function (b) { b.checked = !!atual().checks[b.id]; });
+    fields.forEach(function (el) {
+      var k = el.getAttribute('data-field');
+      el.value = atual().fields[k] != null ? atual().fields[k] : '';
+      el.placeholder = PADRAO[state.amb][k] || el.getAttribute('data-ph') || el.placeholder;
+    });
+    aplicar(); refresh();
+  }
+  fields.forEach(function (el) { el.setAttribute('data-ph', el.placeholder || ''); });
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { atual().checks[b.id] = b.checked; save(); refresh(); });
+  });
+  fields.forEach(function (el) {
+    el.addEventListener('input', function () {
+      var k = el.getAttribute('data-field'); atual().fields[k] = el.value; save(); if (TOKENS[k]) aplicar();
+    });
+  });
+  document.querySelectorAll('.amb button').forEach(function (b) {
+    b.addEventListener('click', function () { state.amb = b.getAttribute('data-amb'); save(); carregar(); });
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    var nome = state.amb === 'H' ? 'Homologação' : 'Produção';
+    if (!confirm('Desmarcar todos os itens de ' + nome + '? Os campos de texto são mantidos.')) return;
+    atual().checks = {}; save(); carregar();
+  });
+
+  document.querySelectorAll('.codebox').forEach(function (box) {
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copiar';
+    btn.addEventListener('click', function () {
+      var text = box.querySelector('pre').innerText;
+      var ok = function () { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, function () { fallback(text); ok(); }); }
+      else { fallback(text); ok(); }
+    });
+    box.appendChild(btn);
+  });
+  function fallback(text) {
+    var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+    t.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t);
+  }
+  carregar();
+})();
+</script>
+</body>
+</html>

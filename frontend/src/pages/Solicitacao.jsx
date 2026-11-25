@@ -17,6 +17,7 @@ import RichTextEditor from '../components/RichTextEditor';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
+import { gerarPdfServidor } from '../utils/documentoPdf';
 
 const ORIENTACOES_PADRAO = 
   "Solicitamos especial atenção dessa área no sentido de que sejam fornecidas a esta Gerência de Auditoria Interna todas as informações requeridas no prazo acima estabelecido. Caso a temática esteja relacionada à outra área ou não seja aplicável, solicitamos a referida indicação e/ou justificativas. Em caso de impossibilidade de atendimento, ou não se verificando a situação arrolada, essa condição deve ser formalmente registrada com as devidas justificativas neste fluxo de Workflow.";
@@ -378,55 +379,19 @@ export default function Solicitacao() {
   };
 
   const handleGerarPdfServidor = async () => {
+    // PDF oficial (padrão de 18/11/2026): CSS da página + folha timbrada desenhada no servidor.
     setIsGeneratingPdf(true);
     try {
-      const element = document.getElementById('document-preview-container');
-      if (!element) return;
-      const clone = element.cloneNode(true);
-      const images = clone.querySelectorAll('img');
-      images.forEach(img => { img.src = img.src; });
-      const docTitle = `Solicitacao_de_Auditoria_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`;
-
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8">
-          <title>${docTitle}</title>
-          <style>
-             blockquote { border-left: 4px solid #cbd5e1 !important; padding: 12px 16px !important; color: #475569 !important; font-style: italic !important; margin: 16px 0 !important; background-color: #f8fafc !important; border-radius: 4px !important; display: block !important; }
-             blockquote * { color: #475569 !important; font-style: italic !important; font-family: 'Calibri', sans-serif !important; }
-             :root { --ghc-primary: #00767d; --ghc-secondary: #84c9bd; --paper-color: #ffffff; --text-color: #2d3748; --border-color: #cbd5e0; }
-             body { background: white; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-             .sa-preview-page { color: var(--text-color); font-size: 10pt; line-height: 1.5; display: flex; flex-direction: column; align-items: center; }
-             
-             * {
-               box-sizing: border-box;
-             }
-
-             @page { margin: 15mm 0; }
-          </style>
-          <script src="https://cdn.tailwindcss.com"></script>
-        </head>
-        <body>
-          ${clone.outerHTML}
-        </body>
-        </html>
-      `;
-      const response = await api.post('/pdf/gerar-sem-sumario', { html: htmlContent, docName: docTitle, docVersion: 'Solicitação de Auditoria' }, { responseType: 'blob' });
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${docTitle}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
-      toast.success("PDF gerado com sucesso no servidor!");
-    } catch (err) {
-      console.error(err);
-      toast.error("Erro ao gerar PDF.");
+      await gerarPdfServidor({
+        elemento: 'document-preview-container',
+        comSumario: false,
+        rodapeEsquerda: '',
+        nomeArquivo: `Solicitacao_de_Auditoria_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`,
+      });
+      toast.success('PDF gerado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      toast.error('Erro ao gerar o PDF no servidor.');
     } finally {
       setIsGeneratingPdf(false);
     }
@@ -942,12 +907,12 @@ export default function Solicitacao() {
               }
             `}</style>
 
-            <div id="document-preview-container" className="sa-preview-page bg-white w-full p-10 min-h-[1100px] flex flex-col justify-between text-gray-900 font-serif">
+            <div id="document-preview-container" className="sa-preview-page documento documento-simples bg-white w-full p-10 min-h-[1100px] flex flex-col justify-between text-gray-900 font-serif">
               
               {/* CABEÇALHO COM LOGO GHC */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <img src={imgCabecalho} alt="GHC Cabeçalho" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
+                  <img src={imgCabecalho} alt="GHC Cabeçalho" className="timbrado-tela" style={{ maxWidth: '100%', height: 'auto', maxHeight: '100px' }} />
                 </div>
 
                 {/* TÍTULO PRINCIPAL */}
@@ -1049,7 +1014,7 @@ export default function Solicitacao() {
                     III. ORIENTAÇÕES GERAIS
                   </div>
                   <div 
-                    className="text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif"
+                    className="texto-comum text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif"
                     dangerouslySetInnerHTML={{ __html: orientacoesGerais || ORIENTACOES_PADRAO }}
                   />
                 </div>
@@ -1060,13 +1025,13 @@ export default function Solicitacao() {
                     IV. INFORMAÇÕES SOLICITADAS PELA AUDIN
                   </div>
                   <div 
-                    className="text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif mb-4"
+                    className="texto-comum text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif mb-4"
                     dangerouslySetInnerHTML={{ __html: informacoesSolicitadas || INFORMACOES_PADRAO }}
                   />
 
                   {solicitacoes && (
                     <div 
-                      className="text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif mb-4"
+                      className="texto-comum text-sm leading-relaxed text-gray-800 whitespace-pre-line text-justify font-serif mb-4"
                       dangerouslySetInnerHTML={{ __html: solicitacoes }}
                     />
                   )}
@@ -1103,7 +1068,7 @@ export default function Solicitacao() {
 
               {/* RODAPÉ COM LOGO GHC */}
               <div className="mt-12 pt-4 flex justify-end items-center">
-                <img src={imgRodape} alt="GHC Rodapé" className="max-h-12 w-auto object-contain" />
+                <img src={imgRodape} alt="GHC Rodapé" className="timbrado-tela max-h-12 w-auto object-contain" />
               </div>
 
             </div>

@@ -22,6 +22,106 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2',
+    data: '18/11/2026',
+    tipo: 'versao',
+    titulo: 'PDF dos documentos na folha timbrada',
+    resumo: 'O PDF gerado pelo sistema passa a sair na folha timbrada do GHC, com o mesmo tamanho de letra e espaçamento da tela, padrões da ABNT, numeração de páginas e sumário com as páginas certas. Imagens no texto não impedem mais o salvamento. Arrastar itens nos relatórios e notas não altera mais outros documentos, a ordem passa a ser gravada e a Nota de Auditoria Final vem da preliminar.',
+    grupos: [
+      {
+        titulo: 'PDF dos documentos (botão "Gerar PDF no Servidor")',
+        itens: [
+          'O PDF gerado pelo botão "Gerar PDF no Servidor" é a versão oficial do documento.',
+          'Folha timbrada em todas as páginas: logotipo do GHC no alto e a faixa www.ghc.com.br no pé. A capa dos relatórios e das notas fica sem a folha timbrada.',
+          'Rodapé com "Página X de Y" à direita. Nas versões preliminares (Nota de Auditoria, RAI e REAI), "Versão Preliminar" à esquerda.',
+          'A capa e a nota introdutória contam na numeração, mas não mostram o número.',
+          'O sumário mostra a página em que cada título caiu no PDF. Na tela, os números do sumário aparecem como "–", porque só existem depois que o PDF é montado.',
+          'Tamanho da letra igual ao da tela: texto 12, títulos 14, texto das tabelas 10, título de figuras e tabelas 12 e a linha "Fonte:" 8.',
+          'Corrigido: na SAI, a letra saía grande demais e os números das questões eram cortados.',
+          'Corrigido: o RAI-F e a NA-F tinham páginas em branco depois da nota introdutória.',
+          'Corrigido: palavras muito longas, sem espaço (como endereços e nomes de arquivo), passavam da margem direita na prévia e no PDF, e no Anexo A (Plano de Ação) empurravam os quadros para fora da página. Agora elas são quebradas no fim da linha.',
+          'Corrigido: no PDF da Comunicação de Auditoria as margens ficavam maiores que as dos outros documentos (45 mm à esquerda). Agora são as mesmas da folha timbrada: 30 mm à esquerda e 20 mm à direita.',
+          'Corrigido: a capa do RAI e do REAI Final ficou igual à do Preliminar (título em duas linhas, número e "Gerência de Auditoria Interna" no mesmo tamanho).',
+          'Corrigido: na tela, com a prévia "Lado a Lado", a folha era cortada à esquerda (logotipo e começo das linhas). Agora ela começa na margem do painel e o resto aparece rolando para o lado.',
+          'Títulos não ficam mais sozinhos no fim da página, e linhas de tabela e figuras não são partidas ao meio.',
+          'Os botões "Visualizar PDF" e "Baixar PDF" da janela de visualização foram retirados: eles transformavam a página em imagem. Use "Gerar PDF no Servidor".',
+        ],
+      },
+      {
+        titulo: 'Espaçamento e padrões da ABNT (no editor, na prévia e no PDF)',
+        itens: [
+          'Linhas em espaço simples e uma linha e meia de espaço entre parágrafos. Não é mais preciso deixar linha em branco entre parágrafos.',
+          'Texto justificado, com recuo de 1,25 cm na primeira linha de cada parágrafo.',
+          'Citação longa (botão de aspas do editor): recuo de 4 cm, letra menor e espaço simples.',
+          'Títulos numerados sem ponto depois do número: "1 INTRODUÇÃO", "2.1 OBJETIVO DA AUDITORIA".',
+          'Margens do PDF: 3 cm à esquerda e 2 cm à direita. Nota de rodapé em tamanho 10.',
+        ],
+      },
+      {
+        titulo: 'Relatórios e Notas de Auditoria: formulário',
+        itens: [
+          'Informações, constatações e recomendações aparecem como "Informação 01", "Constatação 01" e "Recomendação 01". A numeração das recomendações recomeça em cada constatação, como no documento.',
+          'Na recomendação, o texto vem primeiro; Data Limite, Risco, Gerência e Benefício vêm depois.',
+          'Nas versões finais, o documento mostra "RECOMENDAÇÃO 01", e não mais "REC 4.1.1".',
+        ],
+      },
+      {
+        titulo: 'Relatórios e Notas de Auditoria: arrastar e ordem',
+        itens: [
+          'Corrigido: arrastar uma informação para as constatações (ou o contrário) podia alterar um item de outro relatório, que mudava de documento e perdia o texto. Agora o item arrastado vira um item novo do próprio documento.',
+          'Ao arrastar para as informações uma constatação com recomendações, o sistema avisa que as recomendações serão excluídas e pede confirmação.',
+          'A ordem das informações, constatações e recomendações passa a ser gravada. Antes, nos documentos preliminares e nas recomendações, ela voltava à original ao reabrir.',
+          'Recomendação arrastada para outra constatação fica na posição em que foi solta, com todos os dados (e os reportes, nas versões finais).',
+        ],
+      },
+      {
+        titulo: 'Nota de Auditoria Final',
+        itens: [
+          'Corrigido: a Nota de Auditoria Final era criada vazia e sem número. Agora ela vem da Nota de Auditoria Preliminar do item, com o mesmo número e ano, a introdução, as informações, as constatações e as recomendações.',
+          'Sem nota preliminar no item, a nota final é criada vazia, com número próprio.',
+        ],
+      },
+      {
+        titulo: 'Papéis de trabalho e anexos',
+        itens: [
+          'Os arquivos enviados nos campos de texto passam a se chamar papéis de trabalho (botão "+ Papel de trabalho"). Eles não saem no documento. Os arquivos que já estavam lá continuam.',
+          'Os anexos adicionais do fim do documento continuam como "Anexos". Arquivos PDF, Word e Excel enviados neles aparecem listados no documento; imagens aparecem inteiras.',
+          'Corrigido: na Nota Técnica, os arquivos dos anexos adicionais não apareciam no documento.',
+        ],
+      },
+      {
+        titulo: 'Imagens no texto',
+        itens: [
+          'Imagens coladas ou arrastadas nos campos de texto passam a ser guardadas no servidor. Antes, imagens grandes impediam o salvamento.',
+          'Imagens muito largas (mais de 1600 pontos) são reduzidas, no máximo 30%.',
+          'As imagens que já estavam nos documentos foram mantidas.',
+        ],
+      },
+      {
+        titulo: 'Editor de texto',
+        itens: [
+          'O texto digitado aparece no tamanho do documento (12).',
+          'Novo botão "Título/Fonte Tab.": com o cursor dentro de uma tabela, inclui o título acima e a fonte abaixo da tabela. Deixe os dois em branco para remover.',
+          'Novo botão "Quebra Pág.": o texto seguinte começa numa página nova do PDF. Na tela, a quebra aparece como uma linha tracejada.',
+        ],
+      },
+      {
+        titulo: 'Relatório Preliminar (RAI e REAI): prévia em outra janela',
+        itens: [
+          'Novo botão "Janela", ao lado de Editor, Lado a Lado e Preview: abre a prévia do documento numa janela separada, útil com dois monitores.',
+          'A janela acompanha o que você digita, sem precisar salvar, e tem os botões "Prévia paginada", "Gerar PDF no Servidor", "Imprimir" e "Fechar".',
+          '"Prévia paginada" mostra na janela o documento com as páginas exatas do PDF oficial (leva alguns segundos e não acompanha a digitação). "Voltar à prévia ao vivo" retorna.',
+          'Fechar a janela (ou clicar em "Trazer a prévia de volta") devolve a prévia para a tela do formulário.',
+        ],
+      },
+    ],
+    avisos: [
+      'No primeiro acesso depois da atualização, aperte Ctrl+F5 para carregar a tela nova.',
+      'Se o navegador bloquear a janela da prévia, permita pop-ups para o endereço do Sisaudin.',
+      'A impressão pelo navegador (Ctrl+P) não leva a folha timbrada. Para o documento oficial, use "Gerar PDF no Servidor".',
+    ],
+  },
+  {
     versao: '2026.11.1.0.2',
     data: '18/11/2026',
     tipo: 'correcao',

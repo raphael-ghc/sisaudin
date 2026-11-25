@@ -48,12 +48,12 @@ public class NotaFinal extends Documento {
     private String constatacoesTextoInicial;
 
     @OneToMany(mappedBy = "notaFinal", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("ordem ASC")
+    @OrderBy("ordem ASC, id ASC")
     @Builder.Default
     private java.util.List<NotaFinalInformacao> preliminares = new java.util.ArrayList<>();
 
     @OneToMany(mappedBy = "notaFinal", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("ordem ASC")
+    @OrderBy("ordem ASC, id ASC")
     @Builder.Default
     private java.util.List<NotaFinalConstatacao> constatacoes = new java.util.ArrayList<>();
 
