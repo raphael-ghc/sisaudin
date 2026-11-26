@@ -17,7 +17,8 @@ import RichTextEditor from '../components/RichTextEditor';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
-import { gerarPdfServidor } from '../utils/documentoPdf';
+import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
+import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 
 const ORIENTACOES_PADRAO = 
   "Solicitamos especial atenção dessa área no sentido de que sejam fornecidas a esta Gerência de Auditoria Interna todas as informações requeridas no prazo acima estabelecido. Caso a temática esteja relacionada à outra área ou não seja aplicável, solicitamos a referida indicação e/ou justificativas. Em caso de impossibilidade de atendimento, ou não se verificando a situação arrolada, essa condição deve ser formalmente registrada com as devidas justificativas neste fluxo de Workflow.";
@@ -148,6 +149,8 @@ export default function Solicitacao() {
 
   // Modos de visualização (Editor, Lado a Lado, Preview)
   const [layoutMode, setLayoutMode] = useState(searchParams.get('view') === 'true' ? 'preview' : 'split');
+  // Prévia em janela separada (25/11/2026, como no RAI-P)
+  const previa = usePreviaEmJanela('sisaudin-previa-sai', setLayoutMode);
   const [showPdfModal, setShowPdfModal] = useState(searchParams.get('pdf') === 'true');
   const [globalCollapseAction, setGlobalCollapseAction] = useState(null);
   const [isVinculoOpen, setIsVinculoOpen] = useState(true);
@@ -383,7 +386,7 @@ export default function Solicitacao() {
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
-        elemento: 'document-preview-container',
+        elemento: previa.docDaPrevia().getElementById('document-preview-container'),
         comSumario: false,
         rodapeEsquerda: '',
         nomeArquivo: `Solicitacao_de_Auditoria_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`,
@@ -505,6 +508,7 @@ export default function Solicitacao() {
             >
               <PanelRight size={16} /> Preview
             </button>
+            <BotaoJanela ativo={!!previa.janela} onClick={previa.abrir} />
           </div>
 
           {/*{!isReadOnly && (
@@ -879,6 +883,20 @@ export default function Solicitacao() {
               </button>
             </div>
 
+            <PreviaDestino
+              janela={previa.janela}
+              titulo="Prévia – Solicitação de Auditoria"
+              onFechar={previa.fechar}
+              onGerarPdf={handleGerarPdfServidor}
+              gerandoPdf={isGeneratingPdf}
+              onPreviaPaginada={() => obterPdfServidor({
+                elemento: previa.docDaPrevia().getElementById('document-preview-container'),
+                comSumario: false,
+                rodapeEsquerda: '',
+                nomeArquivo: `Solicitacao_de_Auditoria_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`,
+              })}
+            >
+            <div className="max-w-4xl mx-auto print:max-w-none">
             <style>{`
               @media print {
                 html, body, #root {
@@ -1072,6 +1090,8 @@ export default function Solicitacao() {
               </div>
 
             </div>
+            </div>
+            </PreviaDestino>
           </div>
         </div>
 

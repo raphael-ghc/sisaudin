@@ -17,7 +17,8 @@ import RichTextEditor from '../components/RichTextEditor';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
-import { gerarPdfServidor } from '../utils/documentoPdf';
+import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
+import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 
 const ORIENTACOES_PADRAO = 
   "<p>Em conformidade com o disposto na Instrução Normativa CGU/SFC nº 03/2017, informamos que daremos início aos trabalhos de auditoria, conforme discriminado acima.</p>" + 
@@ -149,6 +150,8 @@ export default function Comunicacao() {
 
   // Modos de visualização (Editor, Lado a Lado, Preview) igual ao do RelatorioPreliminar
   const [layoutMode, setLayoutMode] = useState(searchParams.get('view') === 'true' ? 'preview' : 'split');
+  // Prévia em janela separada (25/11/2026, como no RAI-P)
+  const previa = usePreviaEmJanela('sisaudin-previa-ca', setLayoutMode);
   const [showPdfModal, setShowPdfModal] = useState(searchParams.get('pdf') === 'true');
   const [globalCollapseAction, setGlobalCollapseAction] = useState(null);
   const [isVinculoOpen, setIsVinculoOpen] = useState(true);
@@ -348,7 +351,7 @@ export default function Comunicacao() {
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
-        elemento: 'document-preview-container',
+        elemento: previa.docDaPrevia().getElementById('document-preview-container'),
         comSumario: false,
         rodapeEsquerda: '',
         nomeArquivo: `Comunicacao_${numero ? String(numero).padStart(2, '0') : '01'}_${ano}`,
@@ -459,6 +462,7 @@ export default function Comunicacao() {
             >
               <PanelRight size={16} /> Preview
             </button>
+            <BotaoJanela ativo={!!previa.janela} onClick={previa.abrir} />
           </div>
 
           <button
@@ -778,6 +782,20 @@ export default function Comunicacao() {
                 (documento.css e PdfGeneratorService: topo 30, direita 20, base 26, esquerda 30 mm),
                 como na OS e na SAI. Antes havia "@page { margin: 0 }" e mais 15 mm de recuo aqui,
                 que se somavam às da folha (45 mm à esquerda). */}
+            <PreviaDestino
+              janela={previa.janela}
+              titulo="Prévia – Comunicação de Auditoria"
+              onFechar={previa.fechar}
+              onGerarPdf={handleGerarPdfServidor}
+              gerandoPdf={isGeneratingPdf}
+              onPreviaPaginada={() => obterPdfServidor({
+                elemento: previa.docDaPrevia().getElementById('document-preview-container'),
+                comSumario: false,
+                rodapeEsquerda: '',
+                nomeArquivo: `Comunicacao_${numero ? String(numero).padStart(2, '0') : '01'}_${ano}`,
+              })}
+            >
+            <div className="max-w-4xl mx-auto print:max-w-none">
             <style>{`
               @media print {
                 html, body, #root {
@@ -991,6 +1009,8 @@ export default function Comunicacao() {
               </div>
 
             </div>
+            </div>
+            </PreviaDestino>
           </div>
         </div>
 

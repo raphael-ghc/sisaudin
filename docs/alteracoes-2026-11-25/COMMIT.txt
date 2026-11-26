@@ -48,6 +48,10 @@ Correções de 25/11 (só front)
   45 mm à esquerda).
 - RAI-P: barra do alto quebra em duas linhas; o botão "Janela" ficava
   fora da tela em monitores de até ~1600 px.
+- Prévia em janela separada levada do RAI-P às demais telas de documento
+  (RAI-F, NA-P, NA-F, Nota Técnica, Parecer, OS, CA, SAI e Planejamento):
+  usePreviaEmJanela/BotaoJanela em components/JanelaDocumento.jsx.
+- OS sem item de trabalho não quebra mais a tela (equipe de item nulo).
 - Planejamento: questões reordenadas pelos botões ↑ ↓, sem arrastar.
   Reaplicação do commit 0d697c9, que estava só no ramo
   patch-18-11-26-Questoes_Planejamento e não entrou na tag v202611.1.0.2.

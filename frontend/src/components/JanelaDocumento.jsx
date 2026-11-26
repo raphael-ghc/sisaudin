@@ -5,13 +5,57 @@
 // na outra janela (createPortal), então tudo o que se digita aparece na hora, sem salvar.
 // Os estilos da página (Tailwind, index.css, documento.css) são copiados para a janela e
 // recopiados quando mudam (o Vite injeta estilos aos poucos em desenvolvimento).
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Printer, FileText, X, Loader2 } from 'lucide-react';
+import { Printer, FileText, X, Loader2, ExternalLink } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 /** Abre a janela. Precisa ser chamado direto no clique, senão o navegador bloqueia. */
 export const abrirJanelaPrevia = (nome = 'sisaudin-previa') =>
   window.open('', nome, 'width=1050,height=900,scrollbars=yes,resizable=yes') || null;
+
+/**
+ * Estado da prévia em janela separada, para as telas de documento (25/11/2026; o RAI-P foi o piloto).
+ * - janela: a janela aberta (ou null);
+ * - docDaPrevia(): o documento onde a prévia está (a janela, se aberta; senão a página),
+ *   para gerar o PDF e rolar até a seção;
+ * - abrir(): chamar direto no clique; com a janela aberta, o formulário ocupa a tela ('editor');
+ * - fechar(): devolve a prévia para a tela no modo Lado a Lado.
+ */
+export function usePreviaEmJanela(nome, setLayoutMode) {
+  const [janela, setJanela] = useState(null);
+  const docDaPrevia = () => (janela && !janela.closed ? janela.document : document);
+  const abrir = () => {
+    if (janela && !janela.closed) { janela.focus(); return; }
+    const w = abrirJanelaPrevia(nome);
+    if (!w) {
+      toast.warn('O navegador bloqueou a janela. Permita pop-ups para este endereço e tente de novo.');
+      return;
+    }
+    setJanela(w);
+    if (setLayoutMode) setLayoutMode('editor');
+    w.focus();
+  };
+  const fechar = useCallback(() => {
+    setJanela(null);
+    if (setLayoutMode) setLayoutMode('split');
+  }, [setLayoutMode]);
+  return { janela, docDaPrevia, abrir, fechar };
+}
+
+/** Botão "Janela", ao lado de Editor / Lado a Lado / Preview. */
+export function BotaoJanela({ ativo, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${ativo ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'}`}
+      title="Abrir a prévia numa janela separada (útil com dois monitores); ela acompanha o que você digita"
+    >
+      <ExternalLink size={16} /> Janela
+    </button>
+  );
+}
 
 const copiarEstilos = (origem, destino) => {
   destino.head.querySelectorAll('[data-copiado-sisaudin]').forEach((n) => n.remove());

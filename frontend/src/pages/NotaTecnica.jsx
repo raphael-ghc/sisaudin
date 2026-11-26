@@ -22,7 +22,8 @@ import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import { useAppContext } from '../contexts/AppContext';
-import { gerarPdfServidor } from '../utils/documentoPdf';
+import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
+import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -372,11 +373,14 @@ export default function NotaTecnica() {
   const [layoutMode, setLayoutMode] = useState('split'); // 'editor', 'split', 'preview'
   const [activeSectionId, setActiveSectionId] = useState(null);
   const previewContainerRef = useRef(null);
+  // Prévia em janela separada (25/11/2026, como no RAI-P)
+  const previa = usePreviaEmJanela('sisaudin-previa-nt', setLayoutMode);
 
   React.useEffect(() => {
     const scrollToPreview = () => {
-      if (activeSectionId && layoutMode === 'split') {
-        const el = document.getElementById(`preview-${activeSectionId}`) || document.getElementById(`preview-${activeSectionId.split('-')[0]}`);
+      if (activeSectionId && (layoutMode === 'split' || previa.janela)) {
+        const doc = previa.docDaPrevia();
+        const el = doc.getElementById(`preview-${activeSectionId}`) || doc.getElementById(`preview-${activeSectionId.split('-')[0]}`);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -397,7 +401,7 @@ export default function NotaTecnica() {
 
     window.addEventListener('editor-typing-scroll', handleTypingScroll);
     return () => window.removeEventListener('editor-typing-scroll', handleTypingScroll);
-  }, [activeSectionId, layoutMode]);
+  }, [activeSectionId, layoutMode, previa.janela]);
 
   const [itensTrabalhoList, setItensTrabalhoList] = useState([]);
   const [gerenciasList, setGerenciasList] = useState([]);
@@ -922,7 +926,7 @@ const [analiseFatos, setAnaliseFatos] = useState('');
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
-        elemento: 'document-preview-container',
+        elemento: previa.docDaPrevia().getElementById('document-preview-container'),
         comSumario: true,
         rodapeEsquerda: '',
         nomeArquivo: codRelatorioStr,
@@ -1326,7 +1330,7 @@ const [analiseFatos, setAnaliseFatos] = useState('');
         </div>
       ) : (
         <>
-      <div className="bg-white border-b border-gray-200 px-6 py-3 flex justify-between items-center z-50 shadow-sm shrink-0 print:hidden">
+      <div className="bg-white border-b border-gray-200 px-6 py-3 flex flex-wrap gap-y-2 justify-between items-center z-50 shadow-sm shrink-0 print:hidden">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-3 whitespace-nowrap">
               <button
@@ -1418,6 +1422,7 @@ const [analiseFatos, setAnaliseFatos] = useState('');
           >
             <PanelRight size={16} /> Preview
           </button>
+          <BotaoJanela ativo={!!previa.janela} onClick={previa.abrir} />
         </div>
       </div>
 
@@ -1842,6 +1847,19 @@ const [analiseFatos, setAnaliseFatos] = useState('');
               <Printer size={18} /> Imprimir Nota
             </button>*/}
           </div>
+          <PreviaDestino
+            janela={previa.janela}
+            titulo={`Prévia – ${codRelatorioStr}`}
+            onFechar={previa.fechar}
+            onGerarPdf={handleGerarPdfServidor}
+            gerandoPdf={isGeneratingPdf}
+            onPreviaPaginada={() => obterPdfServidor({
+              elemento: previa.docDaPrevia().getElementById('document-preview-container'),
+              comSumario: true,
+              rodapeEsquerda: '',
+              nomeArquivo: codRelatorioStr,
+            })}
+          >
           <style>{`
             :root { 
                 --ghc-primary: #00767d; 
@@ -2167,6 +2185,7 @@ const [analiseFatos, setAnaliseFatos] = useState('');
               );
             })}
           </div>
+          </PreviaDestino>
         </div>
       </div>
         </>

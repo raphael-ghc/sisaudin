@@ -106,13 +106,15 @@ export const VERSOES = [
         ],
       },
       {
-        titulo: 'Relatório Preliminar (RAI e REAI): prévia em outra janela',
+        titulo: 'Prévia do documento em outra janela',
         itens: [
           'Novo botão "Janela", ao lado de Editor, Lado a Lado e Preview: abre a prévia do documento numa janela separada, útil com dois monitores.',
+          'Disponível no RAI e REAI (Preliminar e Final), nas Notas de Auditoria (Preliminar e Final), na Nota Técnica, no Parecer, na Ordem de Serviço, na Comunicação de Auditoria, na Solicitação de Auditoria (SAI) e no Planejamento.',
           'A janela acompanha o que você digita, sem precisar salvar, e tem os botões "Prévia paginada", "Gerar PDF no Servidor", "Imprimir" e "Fechar".',
           '"Prévia paginada" mostra na janela o documento com as páginas exatas do PDF oficial (leva alguns segundos e não acompanha a digitação). "Voltar à prévia ao vivo" retorna.',
           'Fechar a janela (ou clicar em "Trazer a prévia de volta") devolve a prévia para a tela do formulário.',
           'Corrigido: em telas menores, o botão "Janela" ficava fora da tela, à direita. Agora a barra do alto passa para duas linhas quando falta espaço.',
+          'Corrigido: a Ordem de Serviço sem item de trabalho vinculado deixava a tela em branco.',
         ],
       },
       {

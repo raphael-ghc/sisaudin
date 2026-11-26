@@ -20,7 +20,8 @@ import Status from '../components/Status';
 import RichTextEditor from '../components/RichTextEditor';
 import FileAttachmentManager from '../components/FileAttachmentManager';
 import SearchableSelect from '../components/SearchableSelect';
-import { gerarPdfServidor } from '../utils/documentoPdf';
+import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
+import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 import { 
   Save, ArrowLeft, Printer, Eye, Plus, Trash2, Edit, 
   FileText, Calendar, CheckCircle, AlertCircle, ChevronDown, 
@@ -71,6 +72,8 @@ export default function Planejamento() {
 
   // Modo de Layout: 'editor' | 'split' | 'preview' (mesmos moldes do RelatorioPreliminar)
   const [layoutMode, setLayoutMode] = useState(initialViewMode ? 'preview' : 'editor');
+  // Prévia em janela separada (25/11/2026, como no RAI-P)
+  const previa = usePreviaEmJanela('sisaudin-previa-planejamento', setLayoutMode);
 
   // Controle de auto-save: 'salvo' | 'pendente' | 'salvando' | 'erro'
   const [autoSaveStatus, setAutoSaveStatus] = useState('salvo');
@@ -769,7 +772,7 @@ export default function Planejamento() {
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
-        elemento: 'document-preview-container',
+        elemento: previa.docDaPrevia().getElementById('document-preview-container'),
         comSumario: false,
         rodapeEsquerda: '',
         nomeArquivo: rotuloDocumento(),
@@ -1176,6 +1179,7 @@ export default function Planejamento() {
             >
               <PanelRight size={16} /> Preview
             </button>
+            <BotaoJanela ativo={!!previa.janela} onClick={previa.abrir} />
           </div>
           
           <button
@@ -2170,7 +2174,21 @@ export default function Planejamento() {
             </div>
           </div>
 
-          {renderA4Preview()}
+          <PreviaDestino
+            janela={previa.janela}
+            titulo={`Prévia – ${rotuloDocumento()}`}
+            onFechar={previa.fechar}
+            onGerarPdf={handleGerarPdfServidor}
+            gerandoPdf={isGeneratingPdf}
+            onPreviaPaginada={() => obterPdfServidor({
+              elemento: previa.docDaPrevia().getElementById('document-preview-container'),
+              comSumario: false,
+              rodapeEsquerda: '',
+              nomeArquivo: rotuloDocumento(),
+            })}
+          >
+            {renderA4Preview()}
+          </PreviaDestino>
         </div>
 
       </div>

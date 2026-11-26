@@ -17,7 +17,8 @@ import RichTextEditor from '../components/RichTextEditor';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
-import { gerarPdfServidor } from '../utils/documentoPdf';
+import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
+import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 
 const ORIENTACOES_PADRAO = 
   "<ul>"+
@@ -153,6 +154,8 @@ export default function OrdemServico() {
 
   // Modos de visualização (Editor, Lado a Lado, Preview) igual RelatorioPreliminar
   const [layoutMode, setLayoutMode] = useState(searchParams.get('view') === 'true' ? 'preview' : 'split');
+  // Prévia em janela separada (25/11/2026, como no RAI-P)
+  const previa = usePreviaEmJanela('sisaudin-previa-os', setLayoutMode);
   const [showPdfModal, setShowPdfModal] = useState(searchParams.get('pdf') === 'true');
   const [globalCollapseAction, setGlobalCollapseAction] = useState(null);
   const [isVinculoOpen, setIsVinculoOpen] = useState(true);
@@ -357,7 +360,7 @@ export default function OrdemServico() {
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
-        elemento: 'document-preview-container',
+        elemento: previa.docDaPrevia().getElementById('document-preview-container'),
         comSumario: false,
         rodapeEsquerda: '',
         nomeArquivo: `Ordem_de_Servico_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`,
@@ -630,6 +633,7 @@ export default function OrdemServico() {
             >
               <PanelRight size={16} /> Preview
             </button>
+            <BotaoJanela ativo={!!previa.janela} onClick={previa.abrir} />
           </div>
 
           {/*{!isReadOnly && (
@@ -878,6 +882,20 @@ export default function OrdemServico() {
               </button>
             </div>
 
+            <PreviaDestino
+              janela={previa.janela}
+              titulo="Prévia – Ordem de Serviço"
+              onFechar={previa.fechar}
+              onGerarPdf={handleGerarPdfServidor}
+              gerandoPdf={isGeneratingPdf}
+              onPreviaPaginada={() => obterPdfServidor({
+                elemento: previa.docDaPrevia().getElementById('document-preview-container'),
+                comSumario: false,
+                rodapeEsquerda: '',
+                nomeArquivo: `Ordem_de_Servico_n_${numero ? String(numero).padStart(2, '0') : '00'}_${ano || new Date().getFullYear()}`,
+              })}
+            >
+            <div className="max-w-4xl mx-auto print:max-w-none">
             <style>{`
               @media print {
                 html, body, #root {
@@ -945,7 +963,7 @@ export default function OrdemServico() {
                           Equipe de Auditoria
                         </td>
                         <td className="py-2 text-gray-800">
-                          {selectedItemData.equipe?.map(e => e.nome).join(', ') || '-'}
+                          {selectedItemData?.equipe?.map(e => e.nome).join(', ') || '-'}
                         </td>
                       </tr>
                       <tr className="border-b border-gray-100">
@@ -1088,6 +1106,8 @@ export default function OrdemServico() {
               */}
 
             </div>
+            </div>
+            </PreviaDestino>
           </div>
         </div>
 
