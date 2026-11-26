@@ -779,7 +779,7 @@ export default function Comunicacao() {
             </div>
 
             {/* Margens (25/11/2026): na impressão e no PDF valem só as da folha timbrada
-                (documento.css e PdfGeneratorService: topo 30, direita 20, base 26, esquerda 30 mm),
+                (documento.css e PdfGeneratorService: topo 30, base 26, laterais 15 mm),
                 como na OS e na SAI. Antes havia "@page { margin: 0 }" e mais 15 mm de recuo aqui,
                 que se somavam às da folha (45 mm à esquerda). */}
             <PreviaDestino

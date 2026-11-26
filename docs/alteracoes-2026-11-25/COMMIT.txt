@@ -9,7 +9,7 @@ PDF dos documentos (18/11)
   renderiza com o Playwright e desenha a folha timbrada com o PDFBox
   (capa sem ela), "Página X de Y", "Versão Preliminar" nas preliminares e
   o sumário com as páginas reais (ligado pelo href="#id").
-- Tamanhos, listas, quebras e margens (30/20/26/30 mm) em
+- Tamanhos, listas, quebras e margens (topo 30, base 26, laterais 15 mm) em
   styles/documento.css; botões "Título/Fonte Tab." e "Quebra Pág." no
   editor. Removido o PDF por imagem (pdfUtils.js, Visualizar/Baixar PDF).
 - RAI-P: prévia em janela separada (components/JanelaDocumento.jsx) com

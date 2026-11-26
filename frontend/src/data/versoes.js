@@ -40,7 +40,7 @@ export const VERSOES = [
           'Corrigido: na SAI, a letra saía grande demais e os números das questões eram cortados.',
           'Corrigido: o RAI-F e a NA-F tinham páginas em branco depois da nota introdutória.',
           'Corrigido: palavras muito longas, sem espaço (como endereços e nomes de arquivo), passavam da margem direita na prévia e no PDF, e no Anexo A (Plano de Ação) empurravam os quadros para fora da página. Agora elas são quebradas no fim da linha.',
-          'Corrigido: no PDF da Comunicação de Auditoria as margens ficavam maiores que as dos outros documentos (45 mm à esquerda). Agora são as mesmas da folha timbrada: 30 mm à esquerda e 20 mm à direita.',
+          'Corrigido: no PDF da Comunicação de Auditoria as margens ficavam maiores que as dos outros documentos (45 mm à esquerda). Agora são as mesmas dos outros documentos.',
           'Corrigido: a capa do RAI e do REAI Final ficou igual à do Preliminar (título em duas linhas, número e "Gerência de Auditoria Interna" no mesmo tamanho).',
           'Corrigido: na tela, com a prévia "Lado a Lado", a folha era cortada à esquerda (logotipo e começo das linhas). Agora ela começa na margem do painel e o resto aparece rolando para o lado.',
           'Títulos não ficam mais sozinhos no fim da página, e linhas de tabela e figuras não são partidas ao meio.',
@@ -54,7 +54,7 @@ export const VERSOES = [
           'Texto justificado, com recuo de 1,25 cm na primeira linha de cada parágrafo.',
           'Citação longa (botão de aspas do editor): recuo de 4 cm, letra menor e espaço simples.',
           'Títulos numerados sem ponto depois do número: "1 INTRODUÇÃO", "2.1 OBJETIVO DA AUDITORIA".',
-          'Margens do PDF: 3 cm à esquerda e 2 cm à direita. Nota de rodapé em tamanho 10.',
+          'Margens do PDF: 1,5 cm à esquerda e à direita; 3 cm em cima e 2,6 cm embaixo, para o logotipo e a faixa da folha timbrada. Nota de rodapé em tamanho 10.',
         ],
       },
       {

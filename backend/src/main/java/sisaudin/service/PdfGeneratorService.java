@@ -51,10 +51,11 @@ import jakarta.annotation.PreDestroy;
 public class PdfGeneratorService {
 
     // Margens do conteúdo (mm). Precisam bater com o @page de frontend/src/styles/documento.css.
-    // Laterais da ABNT (esquerda 3 cm, direita 2 cm, decisão de 19/11); topo e base da folha timbrada.
+    // Laterais de 15 mm (decisão de 26/11; antes, 30/20 mm da ABNT, de 19/11); topo e base da folha
+    // timbrada (o logotipo vai até ~22 mm do topo e o rodapé fica entre ~15 e ~20 mm da base).
     private static final String MARGEM_TOPO = "30mm";
-    private static final String MARGEM_ESQUERDA = "30mm";
-    private static final String MARGEM_DIREITA = "20mm";
+    private static final String MARGEM_ESQUERDA = "15mm";
+    private static final String MARGEM_DIREITA = "15mm";
     private static final String MARGEM_BASE = "26mm";
     private static final String MARGEM_BASE_COM_NOTAS = "55mm";
     private static final String MARGEM_CAPA = "15mm";
@@ -67,8 +68,8 @@ public class PdfGeneratorService {
     private static final float FAIXA_TOPO_DA_BASE = 43f; // topo da faixa, medido da borda inferior
     private static final float TEXTO_RODAPE_BASE = 51f;  // linha de base do texto do rodapé
     private static final float TEXTO_RODAPE_TAMANHO = 9f;
-    private static final float MARGEM_ESQUERDA_PT = 85.04f; // 30 mm
-    private static final float MARGEM_DIREITA_PT = 56.69f;  // 20 mm
+    private static final float MARGEM_ESQUERDA_PT = 42.52f; // 15 mm (igual a MARGEM_ESQUERDA)
+    private static final float MARGEM_DIREITA_PT = 42.52f;  // 15 mm (igual a MARGEM_DIREITA)
     private static final float NOTA_TAMANHO = 10f;          // nota de rodapé em 10 (ABNT)
     private static final float NOTA_ENTRELINHA = 12f;
 

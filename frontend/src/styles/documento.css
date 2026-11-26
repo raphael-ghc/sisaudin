@@ -256,8 +256,9 @@ body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
   /* Margens da folha timbrada: o servidor desenha o cabeçalho e o rodapé nessas áreas. */
   @page {
     size: A4;
-    /* topo 30 e base 26 (folha timbrada); esquerda 30 e direita 20 (ABNT) */
-    margin: 30mm 20mm 26mm 30mm !important;
+    /* topo 30 e base 26 (folha timbrada); laterais 15 (decisão de 26/11; antes 30/20 da ABNT).
+       Os mesmos valores estão no PdfGeneratorService: mude nos dois. */
+    margin: 30mm 15mm 26mm 15mm !important;
     @bottom-right {
       content: "Página " counter(page) " de " counter(pages);
       font-family: "Calibri", "Carlito", sans-serif;
@@ -286,7 +287,7 @@ body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
   }
 
   /* RAI-F e NA-F usavam min-height: 100vh nas páginas: com as margens da folha timbrada,
-     isso passa da área útil (297 - 30 - 26 = 241 mm de altura; 210 - 30 - 20 = 160 mm de largura)
+     isso passa da área útil (297 - 30 - 26 = 241 mm de altura; 210 - 15 - 15 = 180 mm de largura)
      e gera página em branco. */
   html body .documento.documento .page:not(.capa-page) {
     min-height: 0 !important;
