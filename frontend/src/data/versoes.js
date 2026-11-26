@@ -26,7 +26,7 @@ export const VERSOES = [
     data: '18/11/2026',
     tipo: 'versao',
     titulo: 'PDF dos documentos na folha timbrada',
-    resumo: 'O PDF gerado pelo sistema passa a sair na folha timbrada do GHC, com o mesmo tamanho de letra e espaçamento da tela, padrões da ABNT, numeração de páginas e sumário com as páginas certas. Imagens no texto não impedem mais o salvamento. Arrastar itens nos relatórios e notas não altera mais outros documentos, a ordem passa a ser gravada e a Nota de Auditoria Final vem da preliminar.',
+    resumo: 'O PDF gerado pelo sistema passa a sair na folha timbrada do GHC, com o mesmo tamanho de letra e espaçamento da tela, padrões da ABNT, numeração de páginas e sumário com as páginas certas. Imagens no texto não impedem mais o salvamento. Arrastar itens nos relatórios e notas não altera mais outros documentos, a ordem passa a ser gravada e a Nota de Auditoria Final vem da preliminar. As questões do Planejamento mudam de ordem pelas setas ↑ e ↓.',
     grupos: [
       {
         titulo: 'PDF dos documentos (botão "Gerar PDF no Servidor")',
@@ -112,6 +112,16 @@ export const VERSOES = [
           'A janela acompanha o que você digita, sem precisar salvar, e tem os botões "Prévia paginada", "Gerar PDF no Servidor", "Imprimir" e "Fechar".',
           '"Prévia paginada" mostra na janela o documento com as páginas exatas do PDF oficial (leva alguns segundos e não acompanha a digitação). "Voltar à prévia ao vivo" retorna.',
           'Fechar a janela (ou clicar em "Trazer a prévia de volta") devolve a prévia para a tela do formulário.',
+          'Corrigido: em telas menores, o botão "Janela" ficava fora da tela, à direita. Agora a barra do alto passa para duas linhas quando falta espaço.',
+        ],
+      },
+      {
+        titulo: 'Planejamento — Questões de Auditoria',
+        itens: [
+          'A correção anunciada na versão 2026.11.1.0.2 vai também nesta versão. Se as questões ainda eram arrastadas com o mouse, a partir de agora elas mudam de ordem pelas setas.',
+          'Para mudar a ordem de uma questão, use as setas ↑ e ↓ ao lado do título dela. As questões não são mais arrastadas com o mouse.',
+          'Corrigido: com uma lista de seleção aberta (gerências, técnicas ou riscos), clicar na barra de rolagem prendia a questão com borda tracejada e travava a rolagem da página.',
+          'Corrigido: ao mover uma questão recém-criada logo depois de digitar, o texto podia passar para outra questão.',
         ],
       },
     ],
