@@ -75,7 +75,7 @@ public class FluxoDocumentoService {
 
         opcoes.put("VISITA", DocumentoOpcaoDTO.builder()
                 .codigo("VISITA")
-                .nome("Visita")
+                .nome("Visita Técnica")
                 .habilitado(true)
                 .modalVerificacao(null)
                 .rotaCriacao("/visita?itemTrabalhoId=" + itemTrabalhoId)
@@ -290,7 +290,7 @@ public class FluxoDocumentoService {
         //adicionarDocumentos(lista, item.getPlanosAcaoPreliminar(), "PLANO_ACAO_PRELIMINAR", "Plano de Ação Preliminar", "/plano-acao", "tipo=preliminar");
         //adicionarDocumentos(lista, item.getPlanosAcaoFinal(), "PLANO_ACAO_FINAL", "Plano de Ação Final", "/plano-acao", "tipo=final");
         adicionarDocumentos(lista, item.getReunioes(), "REUNIAO", "Reunião", "/reuniao", null);
-        adicionarDocumentos(lista, item.getVisitas(), "VISITA", "Visita", "/visita", null);
+        adicionarDocumentos(lista, item.getVisitas(), "VISITA", "Visita Técnica", "/visita", null);
         adicionarDocumentos(lista, item.getPlanejamentos(), "PLANEJAMENTO", "Planejamento de Auditoria", "/planejamento", null);
         adicionarDocumentos(lista, item.getMatrizesAchados(), "MATRIZ_ACHADOS", "Matriz de Achados", "/matriz-achados", null);
         adicionarDocumentos(lista, item.getReunioesBuscaConjunta(), "REUNIAO_BUSCA_CONJUNTA", "Reunião de Busca Conjunta", "/reuniao-busca-conjunta", null);

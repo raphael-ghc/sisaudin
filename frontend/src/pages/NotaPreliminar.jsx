@@ -24,6 +24,7 @@ import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import { useAppContext } from '../contexts/AppContext';
 import { gerarPdfServidor, obterPdfServidor, RODAPE_PRELIMINAR } from '../utils/documentoPdf';
 import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
+import ListaArquivosAnexo from '../components/ListaArquivosAnexo';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -2669,7 +2670,10 @@ export default function NotaPreliminar() {
                     <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{7+i} ANEXO {letraAnexo}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
                     
                     {anexo.tipo === 'texto' ? (
-                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                      <>
+                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                        <ListaArquivosAnexo arquivos={allFiles} />
+                      </>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-4" style={{ flex: 1, width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (

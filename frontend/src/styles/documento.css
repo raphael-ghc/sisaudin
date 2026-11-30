@@ -95,7 +95,8 @@ html body .documento.documento .texto-comum > div:not(:has(img, table, figure, u
 html body .documento.documento .texto-comum > p:has(> br:only-child),
 html body .documento.documento .texto-comum > div:has(> br:only-child),
 html body .documento.documento .texto-comum > p:empty,
-html body .documento.documento .texto-comum > div:empty {
+/* :not(.quebra-pagina): o marcador da quebra de página manual também é uma div vazia (corrigido em 30/11) */
+html body .documento.documento .texto-comum > div:empty:not(.quebra-pagina) {
   display: none !important;
 }
 /* citação longa (ABNT): recuo de 4 cm, letra 10, espaço simples, sem aspas nem destaque */

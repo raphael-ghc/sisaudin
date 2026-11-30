@@ -86,6 +86,8 @@ export const VERSOES = [
         itens: [
           'Os arquivos enviados nos campos de texto passam a se chamar papéis de trabalho (botão "+ Papel de trabalho"). Eles não saem no documento. Os arquivos que já estavam lá continuam.',
           'Os anexos adicionais do fim do documento continuam como "Anexos". Arquivos PDF, Word e Excel enviados neles aparecem listados no documento; imagens aparecem inteiras.',
+          'Corrigido: num anexo adicional de texto, os arquivos enviados pelo botão "Anexos" não apareciam no documento, só o título. Agora aparecem listados (nome e formato) abaixo do texto.',
+          'Corrigido: no Parecer, os arquivos enviados (papéis de trabalho e anexos) sumiam depois de recarregar a página.',
           'Corrigido: na Nota Técnica, os arquivos dos anexos adicionais não apareciam no documento.',
         ],
       },
@@ -102,7 +104,7 @@ export const VERSOES = [
         itens: [
           'O texto digitado aparece no tamanho do documento (12).',
           'Novo botão "Título/Fonte Tab.": com o cursor dentro de uma tabela, inclui o título acima e a fonte abaixo da tabela. Deixe os dois em branco para remover.',
-          'Novo botão "Quebra Pág.": o texto seguinte começa numa página nova do PDF. Na tela, a quebra aparece como uma linha tracejada.',
+          'Novo botão "Quebra Pág.": o texto seguinte começa numa página nova do PDF. No editor e na prévia, a quebra aparece como uma linha tracejada.',
         ],
       },
       {
@@ -115,6 +117,14 @@ export const VERSOES = [
           'Fechar a janela (ou clicar em "Trazer a prévia de volta") devolve a prévia para a tela do formulário.',
           'Corrigido: em telas menores, o botão "Janela" ficava fora da tela, à direita. Agora a barra do alto passa para duas linhas quando falta espaço.',
           'Corrigido: a Ordem de Serviço sem item de trabalho vinculado deixava a tela em branco.',
+        ],
+      },
+      {
+        titulo: 'Reunião e Visita Técnica',
+        itens: [
+          'Novas telas de Reunião e de Visita Técnica, abertas pelo menu "Criar Documento" do item de trabalho (antes, esse menu levava a uma página inexistente).',
+          'Cada registro tem número próprio no ano, data, tipo da reunião ou local da visita, título e o texto do registro, com papéis de trabalho. Um item pode ter várias reuniões e visitas.',
+          'A tela segue o padrão da Ordem de Serviço: salvamento automático, prévia ao lado, janela separada e "Gerar PDF no Servidor" na folha timbrada.',
         ],
       },
       {

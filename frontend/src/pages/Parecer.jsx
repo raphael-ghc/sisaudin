@@ -24,6 +24,7 @@ import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import { useAppContext } from '../contexts/AppContext';
 import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
 import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
+import ListaArquivosAnexo from '../components/ListaArquivosAnexo';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -562,11 +563,15 @@ const [analiseFatos, setAnaliseFatos] = useState('');
   const fetchAnexos = async (itemTrabalhoId) => {
     if (!itemTrabalhoId) return;
     try {
-      const res = await fetch(`${API_URL}/anexos/item/${itemTrabalhoId}?documento=Parecer%20de%20Auditoria`);
-      if (res.ok) {
-        const data = await res.json();
-        setAnexos(data);
-      }
+      // O envio grava documento = 'Parecer'; a busca pedia 'Parecer de Auditoria' e os arquivos sumiam ao
+      // recarregar (corrigido em 30/11). Busca pelos dois nomes para não perder arquivo antigo.
+      const nomes = ['Parecer', 'Parecer de Auditoria'];
+      const listas = await Promise.all(nomes.map(async (nome) => {
+        const res = await fetch(`${API_URL}/anexos/item/${itemTrabalhoId}?documento=${encodeURIComponent(nome)}`);
+        return res.ok ? res.json() : [];
+      }));
+      const vistos = new Set();
+      setAnexos(listas.flat().filter((a) => !vistos.has(a.id) && vistos.add(a.id)));
     } catch (e) {
       console.error('Erro ao buscar anexos', e);
     }
@@ -2109,7 +2114,10 @@ const [analiseFatos, setAnaliseFatos] = useState('');
                     <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{5+i} ANEXO {String.fromCharCode(65 + i)}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
                     
                     {anexo.tipo === 'texto' ? (
-                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                      <>
+                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                        <ListaArquivosAnexo arquivos={allFiles} />
+                      </>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-4" style={{ flex: 1, width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (

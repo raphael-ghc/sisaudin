@@ -52,6 +52,19 @@ Correções de 25/11 (só front)
   (RAI-F, NA-P, NA-F, Nota Técnica, Parecer, OS, CA, SAI e Planejamento):
   usePreviaEmJanela/BotaoJanela em components/JanelaDocumento.jsx.
 - OS sem item de trabalho não quebra mais a tela (equipe de item nulo).
+
+Correções da 1ª rodada de homologação (30/11; docs/alteracoes-2026-11-30/)
+- PDF-08: quebra de página manual voltou a valer (a regra de 19/11 que
+  esconde div vazia escondia também o marcador .quebra-pagina).
+- PDF-16/18: anexo adicional de texto lista os arquivos enviados abaixo do
+  texto (components/ListaArquivosAnexo.jsx, nas 6 telas); Parecer busca os
+  arquivos pelo mesmo nome da gravação ('Parecer'; antes 'Parecer de
+  Auditoria', e sumiam ao recarregar); Nota Técnica busca com acento.
+- EXC-05: telas novas de Reunião e Visita Técnica (/reuniao, /visita;
+  components/RegistroSimples.jsx, padrão da OS). Backend: consulta por item
+  com findByItemTrabalho_Id, número sequencial por ano na criação, data de
+  criação, atualização que preserva número/ano/item/status. Sem mudança de
+  banco (tabelas reuniao e visita já existiam).
 - Planejamento: questões reordenadas pelos botões ↑ ↓, sem arrastar.
   Reaplicação do commit 0d697c9, que estava só no ramo
   patch-18-11-26-Questoes_Planejamento e não entrou na tag v202611.1.0.2.

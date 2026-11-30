@@ -21,6 +21,8 @@ import PaginaGenericaCrud from "./pages/PaginaGenericaCrud";
 import RelatorioPreliminar from "./pages/RelatorioPreliminar";
 import RelatorioFinal from "./pages/RelatorioFinal";
 import ReuniaoBuscaConjunta from "./pages/ReuniaoBuscaConjunta";
+import Reuniao from "./pages/Reuniao";
+import Visita from "./pages/Visita";
 import ReuniaoBuscaConjuntaList from "./pages/ReuniaoBuscaConjuntaList";
 import RelatorioFinalList from "./pages/RelatorioFinalList";
 import ItemTrabalho from "./pages/ItemTrabalho";
@@ -537,8 +539,13 @@ const App = () => {
       <Route path="/relatorio-preliminar" element={<PrivateRoute><Layout><RelatorioPreliminar /></Layout></PrivateRoute>} />
       <Route path="/relatorio-preliminar/:id" element={<PrivateRoute><Layout><RelatorioPreliminar /></Layout></PrivateRoute>} />
       <Route path="/relatorios-preliminar/:id" element={<PrivateRoute><Layout><RelatorioPreliminar /></Layout></PrivateRoute>} />
-      <Route path="/reunioes/novo" element={<PrivateRoute><Layout><PaginaGenericaCrud /></Layout></PrivateRoute>} />
-      <Route path="/visitas/novo" element={<PrivateRoute><Layout><PaginaGenericaCrud /></Layout></PrivateRoute>} />
+      {/* Reunião e Visita Técnica (30/11/2026): "Criar Documento" usa /reuniao?itemTrabalhoId= e /visita?itemTrabalhoId=;
+          a lista de documentos do item abre /reuniao/{id} e /visita/{id}. As antigas /reunioes/novo e /visitas/novo
+          abriam a página genérica sem cadastro e não funcionavam. */}
+      <Route path="/reuniao" element={<PrivateRoute><Layout><Reuniao /></Layout></PrivateRoute>} />
+      <Route path="/reuniao/:id" element={<PrivateRoute><Layout><Reuniao /></Layout></PrivateRoute>} />
+      <Route path="/visita" element={<PrivateRoute><Layout><Visita /></Layout></PrivateRoute>} />
+      <Route path="/visita/:id" element={<PrivateRoute><Layout><Visita /></Layout></PrivateRoute>} />
       <Route path="/planejamento" element={<PrivateRoute><Layout><Planejamento /></Layout></PrivateRoute>} />
       <Route path="/planejamento/:id" element={<PrivateRoute><Layout><Planejamento /></Layout></PrivateRoute>} />
       <Route path="/planejamentos" element={<PrivateRoute><Layout><PlanejamentoList /></Layout></PrivateRoute>} />

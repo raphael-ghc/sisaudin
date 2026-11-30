@@ -24,6 +24,7 @@ import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import { useAppContext } from '../contexts/AppContext';
 import { gerarPdfServidor, obterPdfServidor } from '../utils/documentoPdf';
 import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
+import ListaArquivosAnexo from '../components/ListaArquivosAnexo';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -554,7 +555,8 @@ const [analiseFatos, setAnaliseFatos] = useState('');
   const fetchAnexos = async (itemTrabalhoId) => {
     if (!itemTrabalhoId) return;
     try {
-      const res = await fetch(`${API_URL}/anexos/item/${itemTrabalhoId}?documento=Nota%20Tecnica`);
+      // Mesmo nome do envio ('Nota Técnica', com acento): sem acento, só funcionava em banco que ignora acentos.
+      const res = await fetch(`${API_URL}/anexos/item/${itemTrabalhoId}?documento=${encodeURIComponent('Nota Técnica')}`);
       if (res.ok) {
         const data = await res.json();
         setAnexos(data);
@@ -2158,7 +2160,10 @@ const [analiseFatos, setAnaliseFatos] = useState('');
                     <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{4+i} ANEXO {letraAnexo}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
                     
                     {anexo.tipo === 'texto' ? (
-                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                      <>
+                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                        <ListaArquivosAnexo arquivos={allFiles} />
+                      </>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-4" style={{ flex: 1, width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (

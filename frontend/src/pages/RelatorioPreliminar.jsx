@@ -22,6 +22,7 @@ import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
 import DocumentPdfViewerModal from '../components/DocumentPdfViewerModal';
 import PreviaDestino, { abrirJanelaPrevia } from '../components/JanelaDocumento';
+import ListaArquivosAnexo from '../components/ListaArquivosAnexo';
 import { useAppContext } from '../contexts/AppContext';
 import { gerarPdfServidor, obterPdfServidor, RODAPE_PRELIMINAR } from '../utils/documentoPdf';
 
@@ -2862,7 +2863,10 @@ export default function RelatorioPreliminar() {
                     <h2 id={`sec-anexo-${letraAnexo.toLowerCase()}`}>{7+i} ANEXO {letraAnexo}{anexo.titulo ? ` - ${anexo.titulo.toUpperCase()}` : ''}</h2>
                     
                     {anexo.tipo === 'texto' ? (
-                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                      <>
+                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                        <ListaArquivosAnexo arquivos={allFiles} />
+                      </>
                     ) : (
                       <div className="flex flex-col items-center justify-center py-4" style={{ flex: 1, width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (

@@ -39,11 +39,9 @@ public class VisitaController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Visita> update(@PathVariable Long id, @RequestBody Visita visita) {
-        return visitaService.findById(id).map(existing -> {
-            visita.setId(id);
-            if (visita.getStatus() == null) visita.setStatus(existing.getStatus());
-            return ResponseEntity.ok(visitaService.save(visita));
-        }).orElse(ResponseEntity.notFound().build());
+        return visitaService.atualizar(id, visita)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
