@@ -387,6 +387,21 @@ Select-String -Path "PASTA_DO_BACKEND\application.properties" -Pattern 'ddl-auto
     <div class="codebox"><pre><code>Select-String -Path "PASTA_DO_NGINX\conf\nginx.conf" -Pattern 'location','proxy_pass','root','client_max_body_size' | ForEach-Object { $_.Line.Trim() }</code></pre></div>
     <p>Esperado um <code>location</code> com <code>api|uploads</code> e <code>proxy_pass http://127.0.0.1:PORTA_BACKEND;</code>. As imagens do texto passam a ser lidas em <code>/uploads/imagens/…</code>. Anotar o <code>root</code> (pasta publicada do front, seção 7) e o <code>client_max_body_size</code>: o "Gerar PDF no Servidor" envia o HTML do documento inteiro; se ele estiver abaixo de <code>50m</code>, documentos grandes podem dar erro 413.</p>
   </div></div>
+
+  <div class="item"><input type="checkbox" id="c3-nginx-processos"><div class="body">
+    <div class="title">Só um nginx no ar, com o <code>nginx.conf</code> atual</div>
+    <div class="codebox"><pre><code>Get-Process nginx | Select-Object Id, StartTime</code></pre></div>
+    <p>Esperado: dois processos (o principal e o de trabalho), com o mesmo horário de início. Processos com datas diferentes são subidas antigas que continuam no ar com a configuração antiga, e o <code>nginx -s reload</code> não os atinge.</p>
+    <p class="note danger">Foi o que aconteceu na homologação em 02/12: havia quatro processos, dois de 21/09 com um <code>nginx.conf</code> antigo (só <code>/api</code>). O arquivo estava certo, mas os processos antigos devolviam o <code>index.html</code> para <code>/uploads/imagens/…</code>, e as imagens coladas não apareciam.</p>
+    <p>Se houver processos de horários diferentes, na pasta do nginx (o site fica fora do ar por alguns segundos):</p>
+    <div class="codebox"><pre><code>cd "PASTA_DO_NGINX"
+taskkill /f /im nginx.exe
+Get-Process nginx -ErrorAction SilentlyContinue   # não pode sobrar nenhum
+.\nginx.exe -t                                     # "syntax is ok" e "test is successful"
+start .\nginx.exe
+Get-Process nginx | Select-Object Id, StartTime    # dois processos, com a hora de agora</code></pre></div>
+    <p class="note">Daqui em diante: depois de mudar o <code>nginx.conf</code>, use <code>.\nginx.exe -s reload</code>. Nunca rode <code>start nginx</code> com outro nginx no ar; para reiniciar, primeiro o <code>taskkill</code>.</p>
+  </div></div>
 </section>
 
 <!-- 4 -->
@@ -481,6 +496,17 @@ Select-String $f -Pattern '^Hibernate: alter table .* add column ' | ForEach-Obj
 $img = Get-ChildItem "PASTA_DO_BACKEND\uploads\imagens" -File | Select-Object -First 1
 if ($img) { (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$($img.Name)" -UseBasicParsing).StatusCode } else { "sem imagens convertidas" }</code></pre></div>
     <p>Esperado <b>200</b> e <b>200</b>. A imagem é lida sem login (só a pasta <code>uploads/imagens</code> é liberada assim).</p>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c5-img-nginx"><div class="body">
+    <div class="title">Imagem pelo nginx chega como imagem</div>
+    <div class="codebox"><pre><code>$img = Get-ChildItem "PASTA_DO_BACKEND\uploads\imagens" -File | Select-Object -First 1
+if ($img) {
+  "backend: " + (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$($img.Name)" -UseBasicParsing).Headers["Content-Type"]
+  "nginx:   " + (Invoke-WebRequest "http://127.0.0.1/uploads/imagens/$($img.Name)" -UseBasicParsing).Headers["Content-Type"]
+} else { "sem imagens em uploads\imagens" }</code></pre></div>
+    <p>Esperado <code>image/png</code> (ou <code>image/jpeg</code>) nas <b>duas</b> linhas. Se o nginx usar outra porta, trocar <code>127.0.0.1</code> por <code>127.0.0.1:PORTA</code>.</p>
+    <p class="note danger">O status sozinho não basta: com o nginx errado volta <b>200</b>, mas com <code>text/html</code> (o <code>index.html</code> do front, 0,7 kB) no lugar da imagem. Backend <code>image/png</code> e nginx <code>text/html</code>: conferir os processos do nginx (seção 3) e o <code>location</code> com <code>uploads</code>.</p>
   </div></div>
 </section>
 
@@ -587,7 +613,7 @@ if ($img) { (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$
 
   <div class="item"><input type="checkbox" id="c8-rede"><div class="body">
     <div class="title">Chamadas pela rede</div>
-    <p>Na aba Rede, filtrar por <code>imagens</code>: as imagens vêm de <code>/uploads/imagens/…</code> com 200. Nenhuma chamada vai direto à porta <code>PORTA_BACKEND</code> nem a outro endereço que não o do Sisaudin.</p>
+    <p>Na aba Rede, filtrar por <code>imagens</code>: as imagens vêm de <code>/uploads/imagens/…</code> com 200 e tipo <code>png</code> ou <code>jpeg</code>, com o tamanho da imagem. Tipo <code>text/html</code> com 0,7 kB é o <code>index.html</code> no lugar da imagem: ver os processos do nginx (seção 3). Nenhuma chamada vai direto à porta <code>PORTA_BACKEND</code> nem a outro endereço que não o do Sisaudin.</p>
   </div></div>
 
   <div class="item"><input type="checkbox" id="c8-versoes"><div class="body">
