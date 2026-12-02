@@ -953,6 +953,23 @@ export default function RichTextEditor({
     updateImgPos(); handleInput();
   };
 
+  // Remove a imagem selecionada (com a figura, o título e a fonte, se houver).
+  // Sem isso não havia como apagar uma imagem sozinha no campo: não dá para pôr o cursor ao lado dela.
+  const removerImagem = () => {
+    if (!selectedImg || readOnly) return;
+    const alvo = selectedImg.closest('figure') || selectedImg;
+    alvo.remove();
+    setSelectedImg(null);
+    handleInput();
+  };
+
+  const handleEditorKeyDown = (e) => {
+    if (selectedImg && !readOnly && (e.key === 'Delete' || e.key === 'Backspace')) {
+      e.preventDefault();
+      removerImagem();
+    }
+  };
+
   const handleFigureDragStart = (e) => {
     if (!selectedImg) return;
     const target = selectedImg.closest('figure') || selectedImg;
@@ -1007,34 +1024,48 @@ export default function RichTextEditor({
   
   const handleDragStart = (e) => { if (e.target.tagName === 'IMG') setSelectedImg(null); };
 
+  // Redimensionamento de imagem (02/12/2026): só a largura muda e a altura acompanha (height: auto),
+  // na proporção original da imagem. Antes largura e altura eram gravadas em separado, a partir do
+  // tamanho na tela: imagem que ainda não tinha carregado (ou quebrada) ficava gravada com 20 px de altura.
+  const LARGURA_MINIMA_IMAGEM = 50;
+
   const handleResizeStart = (e, handle) => {
     e.preventDefault(); e.stopPropagation();
     if (!selectedImg) return;
+    if (!selectedImg.complete || !selectedImg.naturalWidth) {
+      alert('A imagem ainda não carregou (ou não foi encontrada no servidor). Aguarde a imagem aparecer para redimensionar.');
+      return;
+    }
     dragState.current = {
       isDragging: true, startX: e.clientX, startY: e.clientY,
-      startW: selectedImg.offsetWidth, startH: selectedImg.offsetHeight, img: selectedImg, handle: handle
+      startW: selectedImg.offsetWidth,
+      proporcao: selectedImg.naturalHeight / selectedImg.naturalWidth,
+      img: selectedImg, handle: handle
     };
     document.addEventListener('mousemove', handleResizeMove);
     document.addEventListener('mouseup', handleResizeEnd);
   };
 
   const handleResizeMove = (e) => {
-    if (!dragState.current.isDragging || !dragState.current.img) return;
-    const dx = e.clientX - dragState.current.startX;
-    const dy = e.clientY - dragState.current.startY;
-    let newWidth = dragState.current.startW;
-    let newHeight = dragState.current.startH;
+    const estado = dragState.current;
+    if (!estado.isDragging || !estado.img) return;
+    const dx = e.clientX - estado.startX;
+    const dy = e.clientY - estado.startY;
+    const { handle, startW, proporcao } = estado;
 
-    if (dragState.current.handle.includes('e')) newWidth = dragState.current.startW + dx;
-    if (dragState.current.handle.includes('w')) newWidth = dragState.current.startW - dx;
-    if (dragState.current.handle.includes('s')) newHeight = dragState.current.startH + dy;
-    if (dragState.current.handle.includes('n')) newHeight = dragState.current.startH - dy;
-    
-    newWidth = Math.max(20, newWidth); 
-    newHeight = Math.max(20, newHeight); 
-    
-    dragState.current.img.style.width = `${newWidth}px`;
-    dragState.current.img.style.height = `${newHeight}px`;
+    // Alças laterais e de canto: pela largura. Alças de cima e de baixo: pela altura, convertida em largura.
+    let newWidth = startW;
+    if (handle.includes('e')) newWidth = startW + dx;
+    else if (handle.includes('w')) newWidth = startW - dx;
+    else if (handle === 's') newWidth = startW + dy / proporcao;
+    else if (handle === 'n') newWidth = startW - dy / proporcao;
+
+    const larguraMaxima = editorRef.current ? editorRef.current.clientWidth : Infinity;
+    newWidth = Math.round(Math.min(Math.max(LARGURA_MINIMA_IMAGEM, newWidth), larguraMaxima));
+
+    estado.img.style.width = `${newWidth}px`;
+    estado.img.style.height = 'auto';
+    estado.img.style.maxWidth = '100%';
     updateImgPos();
   };
 
@@ -1253,6 +1284,7 @@ export default function RichTextEditor({
               suppressContentEditableWarning={true}
               onInput={handleInput}
               onPaste={handlePaste}
+              onKeyDown={handleEditorKeyDown}
               onClick={handleEditorClick}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
@@ -1276,6 +1308,18 @@ export default function RichTextEditor({
                 <button onMouseDown={(e) => { e.preventDefault(); openImageModal('imageTitle'); }} className="p-1.5 hover:bg-blue-100 rounded text-blue-600"><Type size={16} /></button>
                 <button onMouseDown={(e) => { e.preventDefault(); openImageModal('imageSource'); }} className="p-1.5 hover:bg-blue-100 rounded text-blue-600"><LinkIcon size={16} /></button>
                 <button onMouseDown={(e) => { e.preventDefault(); openImageModal('imageDate'); }} className="p-1.5 hover:bg-blue-100 rounded text-blue-600"><Calendar size={16} /></button>
+                {!readOnly && (
+                  <>
+                    <div className="w-px h-5 bg-gray-300 mx-1"></div>
+                    <button
+                      onMouseDown={(e) => { e.preventDefault(); if (window.confirm('Remover esta imagem do texto?')) removerImagem(); }}
+                      className="p-1.5 hover:bg-red-50 rounded text-red-600"
+                      title="Remover imagem (ou tecle Delete com a imagem selecionada)"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </>
+                )}
               </div>
               <div style={{ position: 'absolute', left: -6, top: -6, width: 14, height: 14, backgroundColor: '#3b82f6', border: '2px solid white', borderRadius: '50%', cursor: 'nwse-resize', pointerEvents: 'auto' }} onMouseDown={(e) => handleResizeStart(e, 'nw')} />
               <div style={{ position: 'absolute', right: -6, top: -6, width: 14, height: 14, backgroundColor: '#3b82f6', border: '2px solid white', borderRadius: '50%', cursor: 'nesw-resize', pointerEvents: 'auto' }} onMouseDown={(e) => handleResizeStart(e, 'ne')} />

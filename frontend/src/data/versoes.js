@@ -99,6 +99,9 @@ export const VERSOES = [
           'Imagens coladas ou arrastadas nos campos de texto passam a ser guardadas no servidor. Antes, imagens grandes impediam o salvamento.',
           'Imagens muito largas (mais de 1600 pontos) são reduzidas, no máximo 30%.',
           'As imagens que já estavam nos documentos foram mantidas.',
+          'Para remover uma imagem do texto, clique nela e use a lixeira vermelha da barra que aparece sobre a imagem, ou tecle Delete.',
+          'Ao redimensionar uma imagem pelas bolinhas azuis, ela mantém a proporção: muda a largura e a altura acompanha. Uma imagem que ficou achatada volta à proporção certa ao ser redimensionada.',
+          'Corrigido: redimensionar uma imagem que ainda não tinha aparecido na tela a deixava com 20 pontos de altura, como uma faixa fina. Agora o sistema avisa para esperar a imagem aparecer.',
         ],
       },
       {
