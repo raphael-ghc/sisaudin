@@ -135,3 +135,9 @@ desktop.ini
 *.swp
 *~
 .claude/settings.local.json
+
+# Cypress (credenciais locais e artefatos de execução)
+cypress.env.json
+frontend/cypress/screenshots/
+frontend/cypress/videos/
+frontend/cypress/downloads/

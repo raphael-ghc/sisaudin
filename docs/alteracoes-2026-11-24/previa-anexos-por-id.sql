@@ -29,12 +29,13 @@
 --                    fica no bloco "Papéis de trabalho sem vínculo" do documento
 --
 -- Os títulos são comparados sem maiúsculas, sem espaços nas pontas e sem prefixos como
--- "Constatação 01 -" ou "01." no começo. As recomendações (sem título) pelos 60 primeiros
+-- Constatação 01 - ou 01. no começo. As recomendações (sem título) pelos 60 primeiros
 -- caracteres do texto sem formatação.
 -- A mesma regra está na conversão automática da subida (PapeisTrabalhoMigration).
 --
--- Workbench: o "safe update mode" recusa os UPDATE abaixo (feitos só nas tabelas temporárias).
--- O script o desliga nesta conexão e devolve o valor anterior no fim.
+-- No Workbench o modo de atualização segura (safe update mode) recusa os UPDATE abaixo, feitos
+-- só nas tabelas temporárias. O script o desliga nesta conexão e devolve o valor anterior no fim.
+-- No Workbench, rodar com o raio (Execute all), sem selecionar trecho.
 -- =====================================================================================
 
 SET @safe_updates_antes = @@SQL_SAFE_UPDATES;
