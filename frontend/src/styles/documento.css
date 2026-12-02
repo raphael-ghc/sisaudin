@@ -38,6 +38,12 @@ html body .documento.documento .matriz-container > *,
 html body .documento.documento .matriz-text {
   min-width: 0 !important;
 }
+/* Grades de rótulo + valor (Planejamento, seções II, III e VII): a coluna "1fr" não fica mais
+   estreita que a maior palavra; com min-width: 0 nas células ela respeita a folha e a palavra
+   longa é quebrada (02/12/2026). */
+html body .documento.documento .grid > * {
+  min-width: 0 !important;
+}
 
 /* ---------- Prévia na tela: folha mais larga que o painel (25/11/2026) ----------
    No modo "Lado a Lado" o painel é mais estreito que a folha A4. Centralizada, a folha
@@ -62,12 +68,14 @@ html body .documento.documento.documento-simples *:not(h1):not(h1 *) {
 /* ---------- Espaçamento (decisões de 19/11/2026; valem no editor, na prévia e no PDF) ----------
    - entre linhas: simples (como o "Simples" do Word);
    - entre parágrafos: 1,5 linha, com 0 antes e depois de cada parágrafo (substitui a ABNT);
-   - ABNT: texto justificado e recuo de 1,25 cm na primeira linha.
+   - texto justificado.
+   02/12/2026: o recuo de primeira linha deixou de ser automático (a pessoa liga no botão "Recuo"
+   do editor, que grava o recuo no parágrafo); linhas em branco digitadas aparecem na prévia e no
+   PDF como no editor (antes eram escondidas aqui e não no editor).
    Os mesmos valores estão no <style> do RichTextEditor.jsx: mude nos dois. */
 :root {
   --doc-entrelinhas: normal;
   --doc-entre-paragrafos: 1.5em;
-  --doc-recuo: 1.25cm;
 }
 html body .documento.documento .texto-comum,
 html body .documento.documento .texto-comum *,
@@ -86,14 +94,8 @@ html body .documento.documento .texto-comum > div {
 html body .documento.documento .texto-comum > *:not(:first-child) {
   margin-top: var(--doc-entre-paragrafos) !important;
 }
-/* recuo de primeira linha (ABNT) só em parágrafo de texto */
-html body .documento.documento .texto-comum > p:not(:has(img, table, figure)),
-html body .documento.documento .texto-comum > div:not(:has(img, table, figure, ul, ol, blockquote)):not([class]) {
-  text-indent: var(--doc-recuo);
-}
-/* parágrafo vazio (linha em branco usada antes para separar parágrafos): o espaço já é automático */
-html body .documento.documento .texto-comum > p:has(> br:only-child),
-html body .documento.documento .texto-comum > div:has(> br:only-child),
+/* parágrafo sem nada dentro (nem a linha em branco <br>): não aparece no editor, então não ocupa
+   espaço aqui. A linha em branco digitada (<p><br></p>) continua visível, como no editor (02/12). */
 html body .documento.documento .texto-comum > p:empty,
 /* :not(.quebra-pagina): o marcador da quebra de página manual também é uma div vazia (corrigido em 30/11) */
 html body .documento.documento .texto-comum > div:empty:not(.quebra-pagina) {
@@ -232,7 +234,7 @@ html body .documento.documento ul.toc-list {
 }
 html body .documento.documento ul.toc-list li { display: block !important; }
 
-/* Recuo de primeira linha: desde 19/11 vale para todos os documentos (bloco "Espaçamento", acima).
+/* Recuo de primeira linha: desde 02/12 não é automático (bloco "Espaçamento", acima).
    A classe documento-recuo ficou sem efeito próprio. */
 
 /* ---------- Quebra de página manual (botão "Quebra Pág." do editor) ---------- */

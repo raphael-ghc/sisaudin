@@ -783,7 +783,6 @@ export default function Nota() {
                @page { size: A4 portrait; margin: 10mm; }
                @page landscape_page { size: A4 landscape; margin: 10mm; }
                .landscape-page { page: landscape_page; page-break-before: always; }
-               .texto-comum p, .editor-content p { text-indent: 1.25cm; }
 </style>
           </head>
           <body>

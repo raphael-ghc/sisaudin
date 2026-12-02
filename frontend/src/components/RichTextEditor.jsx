@@ -4,10 +4,70 @@ import {
   CheckCircle2, Loader2, Edit3, Clock, Bold, Italic, Underline, 
   List, ListOrdered, Table, AlignLeft, 
   AlignCenter, AlignRight, Quote, BookOpen,
-  ArrowRightFromLine, ArrowDownFromLine, X, Move, Type, Link as LinkIcon, Calendar, Heading, Trash2, ChevronDown, Paperclip, Download
+  ArrowRightFromLine, ArrowDownFromLine, X, Move, Type, Link as LinkIcon, Calendar, Heading, Trash2, ChevronDown, Paperclip, Download,
+  IndentIncrease
 } from 'lucide-react';
 import { useEditorAutoSave } from '../hooks/useEditorAutoSave';
 import { enviarImagemDataUrl } from '../utils/imagemDocumento';
+
+// Elementos de texto corrido: quando ficam soltos no nível de cima do editor, vão para dentro de um <p>.
+const TAGS_EM_LINHA = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'SPAN', 'FONT', 'A', 'SUP', 'SUB', 'BR', 'CODE', 'MARK', 'SMALL']);
+
+// Parágrafos do editor sempre lado a lado (02/12/2026).
+// Quando a primeira linha fica solta (texto digitado num campo vazio), o Enter do navegador passa a
+// criar <p> dentro de <p>. No editor isso some com o espaço entre parágrafos e espalha o recuo;
+// na prévia e no PDF o navegador desfaz o aninhamento ao ler o HTML, e os dois ficavam diferentes.
+// Aqui: (1) parágrafo dentro de parágrafo sai para depois do de fora; (2) texto solto no nível de cima
+// vai para um <p>. A posição do cursor é guardada e devolvida (os nós de texto são os mesmos).
+function normalizarParagrafos(editor) {
+  if (!editor) return false;
+  const temAninhado = !!editor.querySelector('p p');
+  const temSolto = Array.from(editor.childNodes).some(n =>
+    (n.nodeType === 3 && n.nodeValue.trim() !== '') || (n.nodeType === 1 && TAGS_EM_LINHA.has(n.tagName))
+  );
+  if (!temAninhado && !temSolto) return false;
+
+  const sel = window.getSelection();
+  const guardado = sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)
+    ? [sel.anchorNode, sel.anchorOffset, sel.focusNode, sel.focusOffset]
+    : null;
+
+  // (1) desfaz <p> dentro de <p>: o de dentro e o que vem depois dele saem para logo após o de fora
+  let interno;
+  while ((interno = editor.querySelector('p p'))) {
+    const externo = interno.parentElement.closest('p');
+    let ref = externo;
+    // move o <p> de dentro e o que vem depois dele; se ele estiver dentro de um <span>/<font>,
+    // move também o que vem depois desse invólucro (a ordem do texto é mantida)
+    const mover = [];
+    for (let n = interno; n; n = n.nextSibling) mover.push(n);
+    let filho = interno;
+    while (filho.parentNode !== externo) {
+      filho = filho.parentNode;
+      for (let n = filho.nextSibling; n; n = n.nextSibling) mover.push(n);
+    }
+    mover.forEach(n => { externo.parentNode.insertBefore(n, ref.nextSibling); ref = n; });
+    if (!externo.textContent.trim() && !externo.querySelector('img, br, table')) externo.remove();
+  }
+
+  // (2) texto e elementos em linha soltos no nível de cima vão para um <p>
+  let grupo = null;
+  Array.from(editor.childNodes).forEach(n => {
+    const emLinha = n.nodeType === 3 || (n.nodeType === 1 && TAGS_EM_LINHA.has(n.tagName));
+    if (!emLinha) { grupo = null; return; }
+    if (!grupo) {
+      if (n.nodeType === 3 && n.nodeValue.trim() === '') return; // espaço entre blocos
+      grupo = document.createElement('p');
+      editor.insertBefore(grupo, n);
+    }
+    grupo.appendChild(n);
+  });
+
+  if (guardado) {
+    try { sel.setBaseAndExtent(guardado[0], guardado[1], guardado[2], guardado[3]); } catch { /* cursor fora do texto */ }
+  }
+  return true;
+}
 
 export default function RichTextEditor({ 
   title = "Editor de Documento",
@@ -55,6 +115,7 @@ export default function RichTextEditor({
       const currentHtml = editorRef.current.innerHTML.trim();
       if (!currentHtml || currentHtml === '<br>' || currentHtml === '<p><br></p>' || currentHtml === '') {
         editorRef.current.innerHTML = initialContent || '';
+        normalizarParagrafos(editorRef.current);
         if (initialContent) {
           isInitialized.current = true;
         }
@@ -91,9 +152,11 @@ export default function RichTextEditor({
       triggerSave(editorRef.current.innerHTML);
     }
   };*/}
- const handleInput = () => {
+ const handleInput = (e) => {
     setSelectedImg(null);
     if (editorRef.current) {
+      // durante a composição de acentos (IME) não mexe na estrutura; o input seguinte normaliza
+      if (!e?.nativeEvent?.isComposing) normalizarParagrafos(editorRef.current);
       const content = editorRef.current.innerHTML;
       triggerSave(content);
       if (onChange) onChange(content);
@@ -312,6 +375,34 @@ export default function RichTextEditor({
       document.execCommand('formatBlock', false, 'BLOCKQUOTE');
     }
     if (editorRef.current) editorRef.current.focus();
+    handleInput();
+  };
+
+  // Recuo de primeira linha (02/12/2026): deixou de ser automático; a pessoa liga ou desliga em cada
+  // parágrafo. Fica gravado no próprio parágrafo (style), e vale no editor, na prévia e no PDF.
+  const toggleRecuo = () => {
+    const editor = editorRef.current;
+    const sel = window.getSelection();
+    if (!editor || !sel || sel.rangeCount === 0 || !editor.contains(sel.anchorNode)) return;
+    normalizarParagrafos(editor);
+    const range = sel.getRangeAt(0);
+    const blocoDe = (no) => {
+      let el = no.nodeType === 3 ? no.parentNode : no;
+      while (el && el !== editor && el.parentNode !== editor) el = el.parentNode;
+      return el && el !== editor && /^(P|DIV)$/.test(el.tagName) && !el.classList.contains('quebra-pagina') ? el : null;
+    };
+    // todos os parágrafos tocados pela seleção
+    const blocos = Array.from(editor.children).filter(el =>
+      /^(P|DIV)$/.test(el.tagName) && !el.classList.contains('quebra-pagina') && range.intersectsNode(el)
+    );
+    if (blocos.length === 0) { const b = blocoDe(sel.anchorNode); if (b) blocos.push(b); }
+    if (blocos.length === 0) return;
+    const ligar = !blocos[0].style.textIndent;
+    blocos.forEach(el => {
+      el.style.textIndent = ligar ? '1.25cm' : '';
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+    });
+    editor.focus();
     handleInput();
   };
 
@@ -989,12 +1080,13 @@ export default function RichTextEditor({
         .editor-content li { display: list-item !important; text-align: justify !important; margin-bottom: 0.25rem; font-family: "Calibri", sans-serif !important; font-size: 12pt !important; color: black !important; }
         .editor-content a, .editor-content a * { text-decoration: underline !important; cursor: pointer !important; }
         .editor-content font[size="4"], .editor-content font[size="4"] * { font-size: 14pt !important; font-weight: bold !important; color: black !important; }
-        /* Espaçamento (19/11): linhas simples; 1,5 linha entre parágrafos, 0 antes e depois; recuo de 1,25 cm (ABNT).
+        /* Espaçamento (19/11): linhas simples; 1,5 linha entre parágrafos, 0 antes e depois.
+           Recuo de primeira linha: não é mais automático (02/12); botão "Recuo" grava no parágrafo.
+           Linhas em branco aparecem aqui e na prévia/PDF (02/12, opção A).
            Mesmos valores de src/styles/documento.css: mude nos dois. */
         .editor-content, .editor-content * { line-height: normal !important; }
         .editor-content p, .editor-content > div { margin-top: 0 !important; margin-bottom: 0 !important; }
         .editor-content > *:not(:first-child) { margin-top: 1.5em !important; }
-        .editor-content > p:not(:has(img, table, figure)), .editor-content > div:not(:has(img, table, figure, ul, ol, blockquote)):not([class]) { text-indent: 1.25cm; }
         /* citação longa (ABNT): recuo de 4 cm, letra 10, espaço simples, sem destaque */
         .editor-content blockquote { margin: 0 0 0 4cm !important; padding: 0; border: 0; background: none; font-style: normal; text-indent: 0; text-align: justify !important; }
         .editor-content blockquote, .editor-content blockquote * { font-size: 10pt !important; font-style: normal !important; text-indent: 0 !important; }
@@ -1085,6 +1177,7 @@ export default function RichTextEditor({
               <button onClick={toggleSuperscript} className="p-1 hover:bg-gray-200 text-gray-700 rounded font-serif font-bold text-[10px] shrink-0" title="Sobrescrito">X²</button>
               <button onClick={toggleSubscript} className="p-1 hover:bg-gray-200 text-gray-700 rounded font-serif font-bold text-[10px] shrink-0" title="Subscrito">X₂</button>
               <button onClick={toggleBlockquote} className="p-1 hover:bg-gray-200 text-gray-700 rounded shrink-0" title="Citação"><Quote size={14} /></button>
+              <button onMouseDown={(e) => e.preventDefault()} onClick={toggleRecuo} className="p-1 hover:bg-gray-200 text-gray-700 rounded shrink-0" title="Recuo da primeira linha do parágrafo (1,25 cm)"><IndentIncrease size={14} /></button>
               <button onClick={openFootnoteModal} className="p-1 hover:bg-gray-200 text-gray-700 rounded shrink-0" title="Nota de Rodapé"><BookOpen size={14} /></button>
               
               <div className="w-px h-4 bg-gray-300 mx-0.5 shrink-0"></div>

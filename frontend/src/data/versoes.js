@@ -50,8 +50,10 @@ export const VERSOES = [
       {
         titulo: 'Espaçamento e padrões da ABNT (no editor, na prévia e no PDF)',
         itens: [
-          'Linhas em espaço simples e uma linha e meia de espaço entre parágrafos. Não é mais preciso deixar linha em branco entre parágrafos.',
-          'Texto justificado, com recuo de 1,25 cm na primeira linha de cada parágrafo.',
+          'Linhas em espaço simples e uma linha e meia de espaço entre parágrafos. Não é mais preciso deixar linha em branco entre parágrafos; a linha em branco que for digitada aparece também na prévia e no PDF, como no editor.',
+          'Texto justificado. O recuo na primeira linha do parágrafo não é mais automático: para usar, coloque o cursor no parágrafo (ou selecione vários) e clique no botão de recuo do editor, ao lado das aspas. Clicar de novo tira o recuo.',
+          'Corrigido: o espaço entre os parágrafos no editor ficava diferente da prévia e do PDF quando o texto era dividido com Enter depois de digitado, e a primeira linha do campo ficava diferente das outras.',
+          'Corrigido: no Planejamento, palavras longas nos campos de "VII. Amostra Selecionada" e "VI. Trabalhos Anteriores" passavam da margem direita na prévia e no PDF.',
           'Citação longa (botão de aspas do editor): recuo de 4 cm, letra menor e espaço simples.',
           'Títulos numerados sem ponto depois do número: "1 INTRODUÇÃO", "2.1 OBJETIVO DA AUDITORIA".',
           'Margens do PDF: 1,5 cm à esquerda e à direita; 3 cm em cima e 2,6 cm embaixo, para o logotipo e a faixa da folha timbrada. Nota de rodapé em tamanho 10.',

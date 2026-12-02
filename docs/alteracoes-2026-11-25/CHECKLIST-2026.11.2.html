@@ -109,7 +109,7 @@
 
 <header>
   <h1>Checklist — Versão 2026.11.2: homologação e produção</h1>
-  <p>Leva as entregas de <b>18/11</b> (PDF na folha timbrada), <b>19/11</b> (espaçamento e ABNT, papéis de trabalho, imagens como arquivo) e <b>24/11</b> (arrasto entre informação e constatação, ordem dos itens, Nota de Auditoria Final) sobre a versão em produção, <b>2026.11.1.0.2</b>. Primeiro em homologação; depois, com o mesmo commit, em produção (servidor <code>172.16.253.238</code>).</p>
+  <p>Leva as entregas de <b>18/11</b> (PDF na folha timbrada), <b>19/11</b> (espaçamento e ABNT, papéis de trabalho, imagens como arquivo) , <b>24/11</b> (arrasto entre informação e constatação, ordem dos itens, Nota de Auditoria Final), as correções de <b>25/11</b> (margens laterais de 15 mm, prévia em outra janela em todas as telas, questões do Planejamento com ↑ ↓) e as da 1ª rodada de homologação, <b>30/11</b> (quebra de página, arquivos nos anexos de texto e no Parecer, telas de Reunião e Visita Técnica; <code>docs/alteracoes-2026-11-30/</code>) sobre a versão em produção, <b>2026.11.1.0.2</b>. Primeiro em homologação; depois, com o mesmo commit, em produção (servidor <code>172.16.253.238</code>).</p>
   <p>Regras e detalhes: <code>docs/alteracoes-2026-11-18/PLANO-PDF-DOCUMENTOS.md</code>, <code>docs/alteracoes-2026-11-19/PLANO-ESPACAMENTO-ANEXOS-IMAGENS.md</code> e <code>docs/alteracoes-2026-11-24/CORRECAO-ARRASTO-ORDEM-NAF.md</code>. Casos de teste: <code>docs/alteracoes-2026-10-27/TESTES-SISTEMA.html</code>.</p>
 </header>
 
@@ -161,14 +161,15 @@
 
   <div class="item so-p"><input type="checkbox" id="c0-homolog"><div class="body">
     <div class="title">Homologação aprovada com o mesmo commit <span class="tag crit">crítico</span></div>
-    <p>Este checklist feito na aba <b>Homologação</b>, com o <b>mesmo commit/tag</b> que vai para produção (backend e front juntos), e aprovados no <code>TESTES-SISTEMA.html</code>: <b>PDF-01 a PDF-18</b>, <b>ARR-01 a ARR-04</b> e <b>ROT-02</b>.</p>
+    <p>Este checklist feito na aba <b>Homologação</b>, com o <b>mesmo commit/tag</b> que vai para produção (backend e front juntos), e aprovados no <code>TESTES-SISTEMA.html</code>: <b>PDF-01 a PDF-19</b>, <b>ARR-01 a ARR-04</b>, <b>ROT-02</b>, <b>EXC-05</b>, <b>REG-01</b>, <b>PLA-15</b> e <b>CMP-01 a CMP-10</b> (grupo 13). Na 2ª rodada (depois das correções de 30/11), repetir pelo menos PDF-08, PDF-11, PDF-16, PDF-18, EXC-05 e REG-01. Depois das correções de 02/12, repetir PDF-05, PDF-11, PDF-12 e PDF-19.</p>
   </div></div>
 
   <div class="item"><input type="checkbox" id="c0-area"><div class="body">
     <div class="title">Área de auditoria ciente das mudanças de uso</div>
     <ul>
       <li>O documento oficial é o do botão <b>"Gerar PDF no Servidor"</b> (folha timbrada). O Ctrl+P do navegador não leva a folha timbrada.</li>
-      <li>Espaço entre parágrafos automático: não é mais preciso deixar linha em branco.</li>
+      <li>Espaço entre parágrafos automático: não é mais preciso deixar linha em branco (a linha em branco digitada também sai no PDF).</li>
+      <li>Recuo da primeira linha não é automático: quem quiser liga pelo botão de recuo do editor, parágrafo a parágrafo (02/12).</li>
       <li>Arquivos dos campos de texto passam a se chamar <b>papéis de trabalho</b> e não saem no documento.</li>
       <li>Imagens coladas no texto vão para o servidor; as antigas são convertidas na subida.</li>
       <li>Arrastar uma informação para as constatações cria um item novo; arrastar constatação com recomendações para as informações pede confirmação e exclui as recomendações.</li>
@@ -215,6 +216,20 @@ PREPARE st FROM @q; EXECUTE st; DEALLOCATE PREPARE st;</code></pre></div>
       <li><code>relatorio_recomendacao.ordem</code> não deve aparecer: é criada na subida.</li>
       <li><code>nota_preliminar_recomendacao.ordem</code> já existe no banco local, sem uso. <b>Anotar se aparece</b>: se não aparecer, a subida cria 2 colunas em vez de 1 (seção 5).</li>
       <li>As três colunas de <code>solicitacao</code> e <code>comunicacao</code> devem estar como <code>text</code>; a conversão as passa a <code>longtext</code>.</li>
+    </ul>
+  </div></div>
+
+  <div class="item"><input type="checkbox" id="c1-reuniao"><div class="body">
+    <div class="title">Tabelas de Reunião e Visita Técnica (correção de 30/11)</div>
+    <div class="codebox"><pre><code>SELECT table_name, table_rows FROM information_schema.tables
+ WHERE table_schema = 'NOME_DO_BANCO' AND table_name IN ('reuniao', 'visita');
+SELECT documento, COUNT(*) FROM NOME_DO_BANCO.anexo_documento GROUP BY documento;
+SELECT collation_name FROM information_schema.columns
+ WHERE table_schema = 'NOME_DO_BANCO' AND table_name = 'anexo_documento' AND column_name = 'documento';</code></pre></div>
+    <ul>
+      <li><b>Anotar se <code>reuniao</code> e <code>visita</code> aparecem.</b> No banco local já existiam (vazias). Se faltarem, a subida cria as tabelas, e a conferência da seção 5 mostra <code>create table</code> e <code>add constraint</code> a mais, só para elas.</li>
+      <li>Nomes de documento nos anexos: se aparecer <code>Parecer de Auditoria</code>, a tela do Parecer já busca pelos dois nomes (correção de 30/11).</li>
+      <li>Collation: <code>…_ai_ci</code> ignora acento. Com outra, a Nota Técnica só acha os anexos gravados como <code>Nota Técnica</code> (com acento), que é como a tela grava.</li>
     </ul>
   </div></div>
 
@@ -296,10 +311,11 @@ Select-String -Path frontend\public\config-sisaudin.js -Pattern 'urlSolicitacoes
     <div class="codebox"><pre><code>cd frontend
 npx.cmd vite build --mode nginx
 (Select-String -Path dist\assets\*.js -Pattern 'sisaudin.ghc.com.br','localhost:8080' -SimpleMatch).Count
-(Select-String -Path dist\assets\*.js -Pattern '/imagens','page-sumario','Ao virar' -SimpleMatch | Select-Object -Unique Pattern).Count</code></pre></div>
+('/imagens','page-sumario','Ao virar','sisaudin-previa-reuniao','Recuo da primeira linha' | Where-Object { Select-String -Path dist\assets\*.js -Pattern $_ -SimpleMatch -List } | Measure-Object).Count</code></pre></div>
+    <p>A segunda contagem testa um texto por vez: o JS gerado tem linhas enormes, e o <code>Select-String</code> com vários padrões registra só o primeiro encontrado em cada linha (a versão anterior deste comando contava menos que o certo; corrigido em 02/12).</p>
     <ul>
       <li>primeira contagem (endereço fixo no front): <b>0</b>. O front chama a API pelo endereço relativo <code>/api</code>;</li>
-      <li>segunda (um texto de cada entrega: envio de imagens, sumário do PDF, aviso do arrasto): <b>3</b>.</li>
+      <li>segunda (um texto de cada entrega: envio de imagens, sumário do PDF, aviso do arrasto, tela de Reunião de 30/11, botão de recuo de 02/12): <b>5</b>. Com 3 ou 4, o build saiu de código sem as correções de 30/11 ou de 02/12.</li>
     </ul>
     <p>Não usar <code>npm run build</code> (gera o front com o endereço fixo).</p>
   </div></div>
@@ -446,7 +462,7 @@ Select-String $f -Pattern '^Hibernate: alter table .* add column ' | ForEach-Obj
 "--- conversao:"; Select-String $f -Pattern 'ImagensDocumentoMigration' -SimpleMatch | ForEach-Object { $_.Line }</code></pre></div>
     <p>Esperado (simulado em 25/11 sobre um banco no estado da 2026.11.1):</p>
     <ul>
-      <li><code>subiu: True</code>, <code>erros de DDL: 0</code>, <code>create table: 0</code>, <code>chaves: 0</code>, <code>drop: 0</code>;</li>
+      <li><code>subiu: True</code>, <code>erros de DDL: 0</code>, <code>create table: 0</code>, <code>chaves: 0</code>, <code>drop: 0</code> (se a seção 1 mostrou que faltavam as tabelas <code>reuniao</code>/<code>visita</code>, aparecem os <code>create table</code> e <code>add constraint</code> delas, e só delas);</li>
       <li><code>add column: 1</code> — <code>alter table relatorio_recomendacao add column ordem integer</code>. Serão <b>2</b> (também <code>nota_preliminar_recomendacao</code>) se a seção 1 mostrou que essa coluna não existia;</li>
       <li>2 linhas <code>[ImagensDocumentoMigration]</code>:
         <ul>
@@ -520,13 +536,28 @@ if ($img) { (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$
   <p class="intro">Em <code>ENDERECO_SISAUDIN</code>, com <b>Ctrl+F5</b> e a aba Rede aberta (F12). <span class="so-h">Na homologação, os testes podem criar e alterar documentos.</span><span class="so-p">Em produção, preferir abrir documentos existentes e gerar PDF; só arrastar ou reordenar com a área de acordo, num documento em edição.</span></p>
 
   <div class="item so-h"><input type="checkbox" id="c8h-pdf"><div class="body">
-    <div class="title">Suíte "PDF na folha timbrada": PDF-01 a PDF-18 <span class="tag crit">crítico</span></div>
+    <div class="title">Suíte "PDF na folha timbrada": PDF-01 a PDF-19 <span class="tag crit">crítico</span></div>
     <p>No <code>TESTES-SISTEMA.html</code>, grupo 11. Comparar a prévia e o PDF do servidor nas 10 telas (RAI-P, RAI-F, NA-P, NA-F, Nota Técnica, Parecer, SAI, OS, CA e Planejamento): folha timbrada, "Versão Preliminar" só nas preliminares, "Página X de Y", sumário com as páginas certas, espaçamento, imagens antigas convertidas, papéis de trabalho e anexos.</p>
   </div></div>
 
   <div class="item so-h"><input type="checkbox" id="c8h-arr"><div class="body">
     <div class="title">Suíte "Arrastar itens e ordem": ARR-01 a ARR-04, e ROT-02 <span class="tag crit">crítico</span></div>
     <p>No <code>TESTES-SISTEMA.html</code>, grupo 12 e caso ROT-02 (Nota de Auditoria Final criada da preliminar, com número e ano).</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-30-11"><div class="body">
+    <div class="title">Correções de 30/11: PDF-08, PDF-11, PDF-16, PDF-18, EXC-05 e REG-01 <span class="tag crit">crítico</span></div>
+    <p>Quebra de página manual no RAI-P, RAI-F e OS; margens de 1,5 cm dos dois lados; anexo de texto com arquivos (Nota Técnica, Parecer e RAI-P, recarregando a página: os arquivos aparecem listados abaixo do texto); criar Reunião e Visita Técnica pelo "Criar Documento" de um item PAINT e de um EXTRA (número sequencial, salvamento automático, janela, PDF) e excluí-las pela lista de itens.</p>
+  </div></div>
+
+  <div class="item so-h"><input type="checkbox" id="c8h-02-12"><div class="body">
+    <div class="title">Correções de 02/12: PDF-05, PDF-11, PDF-12 e PDF-19 <span class="tag crit">crítico</span></div>
+    <p>Parágrafos com o mesmo espaço no editor, na prévia e no PDF (inclusive texto dividido com Enter depois de digitado); sem recuo automático e botão de recuo funcionando; linha em branco igual nos três; no Planejamento, palavra longa nas seções VI e VII sem passar da margem.</p>
+  </div></div>
+
+  <div class="item so-p"><input type="checkbox" id="c8p-30-11"><div class="body">
+    <div class="title">Reunião, Visita Técnica e anexos (correções de 30/11)</div>
+    <p>Abrir um Parecer e uma Nota Técnica que tenham arquivos: eles aparecem no formulário e no documento. Com a área de acordo, criar uma Reunião num item em andamento (ou só abrir "Criar Documento" e conferir que as opções Reunião e Visita Técnica abrem a tela, sem a página de "não encontrado").</p>
   </div></div>
 
   <div class="item so-h"><input type="checkbox" id="c8h-grande"><div class="body">
@@ -561,7 +592,7 @@ if ($img) { (Invoke-WebRequest "http://127.0.0.1:PORTA_BACKEND/uploads/imagens/$
 
   <div class="item"><input type="checkbox" id="c8-versoes"><div class="body">
     <div class="title">Página "Versões do Sisaudin"</div>
-    <p>Menu <b>Sisaudin &gt; Versões do Sisaudin</b>: a <b>2026.11.2</b> no topo, marcada como "Atual", com a data da implantação e os grupos das três entregas (PDF, espaçamento, formulário, papéis de trabalho, imagens, editor, arrastar e ordem, Nota de Auditoria Final, prévia em outra janela). <b>Solicitar Mudanças</b> abre o sistema de solicitações. Se aparecer a versão anterior: Ctrl+F5, ou faltou o item da seção 2.</p>
+    <p>Menu <b>Sisaudin &gt; Versões do Sisaudin</b>: a <b>2026.11.2</b> no topo, marcada como "Atual", com a data da implantação e os grupos das três entregas (PDF, espaçamento, formulário, papéis de trabalho, imagens, editor, arrastar e ordem, Nota de Auditoria Final, prévia em outra janela, Planejamento — Questões de Auditoria, Reunião e Visita Técnica). <b>Solicitar Mudanças</b> abre o sistema de solicitações. Se aparecer a versão anterior: Ctrl+F5, ou faltou o item da seção 2.</p>
   </div></div>
 </section>
 

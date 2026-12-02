@@ -1,0 +1,22 @@
+Versão 2026.11.2: parágrafos iguais no editor e no PDF, recuo opcional e palavra longa no Planejamento
+
+Correções da homologação de 02/12 (só front, sem mudança de banco).
+
+- Editor: texto digitado num campo vazio deixava a primeira linha fora de
+  parágrafo, e o Enter dado depois criava <p> dentro de <p>. No editor os
+  parágrafos ficavam sem espaço entre si; na prévia e no PDF, com espaço.
+  normalizarParagrafos (RichTextEditor) põe o texto solto em <p> e desfaz o
+  aninhamento, ao carregar e ao digitar, sem mover o cursor.
+- Recuo de primeira linha deixa de ser automático (documento.css, editor e
+  impressão antiga da Nota). Botão novo "Recuo da primeira linha" grava
+  text-indent: 1.25cm no parágrafo.
+- Linha em branco digitada (<p><br></p>) passa a aparecer na prévia e no PDF
+  como no editor (opção A da área); só p/div vazios continuam escondidos.
+- Planejamento: palavra longa passava da margem nas seções VI e VII (grade
+  com 1fr / inline-block). Grade com minmax(0,1fr), texto-comum nos campos e
+  min-width: 0 nas células de .grid da prévia.
+- Docs: versoes.js, frontend/CLAUDE.md, histórico de entregas, casos de teste
+  (PDF-05, PDF-11, PDF-12 revistos; PDF-19 novo), regras/requisitos e
+  checklist 2026.11.2 (inclui correção do comando de contagem do build).
+
+Material: docs/alteracoes-2026-12-02/CORRECAO-PARAGRAFOS-RECUO.md

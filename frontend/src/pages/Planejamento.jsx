@@ -1002,19 +1002,16 @@ export default function Planejamento() {
         <div className="bg-[#1a472a] text-white font-bold p-1 px-2 text-sm mb-3 uppercase">
           VI. TRABALHOS ANTERIORES
         </div>
-        <div className="space-y-2 text-sm">
-          <div>
-            <span className="font-bold text-gray-800">Auditoria Interna: </span>
-            <div className="inline-block" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresAuditoriaInterna || '-' }} />
-          </div>
-          <div>
-            <span className="font-bold text-gray-800">TCU: </span>
-            <div className="inline-block" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresTcu || '-' }} />
-          </div>
-          <div>
-            <span className="font-bold text-gray-800">CGU: </span>
-            <div className="inline-block" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresCgu || '-' }} />
-          </div>
+        {/* 02/12/2026: grade (como a VII) no lugar de inline-block, que passava da margem com palavra longa */}
+        <div className="grid grid-cols-[200px_minmax(0,1fr)] gap-y-2 text-sm">
+          <span className="font-bold text-gray-800">Auditoria Interna</span>
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresAuditoriaInterna || '-' }} />
+
+          <span className="font-bold text-gray-800">TCU</span>
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresTcu || '-' }} />
+
+          <span className="font-bold text-gray-800">CGU</span>
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.trabalhosAnterioresCgu || '-' }} />
         </div>
       </div>
 
@@ -1023,23 +1020,25 @@ export default function Planejamento() {
         <div className="bg-[#1a472a] text-white font-bold p-1 px-2 text-sm mb-3 uppercase">
           VII. AMOSTRA SELECIONADA
         </div>
-        <div className="grid grid-cols-[200px_1fr] gap-y-2 text-sm">
+        {/* 02/12/2026: minmax(0,1fr) e texto-comum — palavra longa passava da margem e os
+            parágrafos não seguiam o espaçamento dos outros campos */}
+        <div className="grid grid-cols-[200px_minmax(0,1fr)] gap-y-2 text-sm">
           <span className="font-bold text-gray-800">Período da Amostra</span>
           <span>
             {formatDataBr(formData.dataInicialAmostra)} a {formatDataBr(formData.dataFinalAmostra)}
           </span>
 
           <span className="font-bold text-gray-800">Critério para definição do universo amostral</span>
-          <div dangerouslySetInnerHTML={{ __html: formData.criterioUniversoAmostral || '-' }} />
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.criterioUniversoAmostral || '-' }} />
 
           <span className="font-bold text-gray-800">Universo</span>
-          <div dangerouslySetInnerHTML={{ __html: formData.universo || '-' }} />
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.universo || '-' }} />
 
           <span className="font-bold text-gray-800">Amostra</span>
-          <div dangerouslySetInnerHTML={{ __html: formData.amostra || '-' }} />
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.amostra || '-' }} />
 
           <span className="font-bold text-gray-800">Porcentagem de Representatividade</span>
-          <div dangerouslySetInnerHTML={{ __html: formData.porcentagemRepresentatividade || '-' }} />
+          <div className="texto-comum" dangerouslySetInnerHTML={{ __html: formData.porcentagemRepresentatividade || '-' }} />
         </div>
       </div>
 
