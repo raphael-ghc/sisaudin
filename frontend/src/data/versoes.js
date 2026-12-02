@@ -22,6 +22,24 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2.0.1',
+    data: '02/12/2026',
+    tipo: 'correcao',
+    titulo: 'Imagens no texto: remover e redimensionar',
+    resumo: 'Imagens do texto podem ser removidas pela lixeira ou pela tecla Delete, e mantêm a proporção ao serem redimensionadas.',
+    grupos: [
+      {
+        titulo: 'Imagens no texto',
+        itens: [
+          'Para remover uma imagem do texto, clique nela e use a lixeira vermelha da barra que aparece sobre a imagem, ou tecle Delete.',
+          'Ao redimensionar uma imagem pelas bolinhas azuis, ela mantém a proporção: muda a largura e a altura acompanha. Uma imagem que ficou achatada volta à proporção certa ao ser redimensionada.',
+          'Corrigido: redimensionar uma imagem que ainda não tinha aparecido na tela a deixava com 20 pontos de altura, como uma faixa fina. Agora o sistema avisa para esperar a imagem aparecer.',
+          'Corrigido: as imagens coladas no texto não apareciam (ficavam como um ícone quebrado). Elas voltaram a aparecer sem precisar colar de novo.',
+        ],
+      },
+    ],
+  },
+  {
     versao: '2026.11.2',
     data: '18/11/2026',
     tipo: 'versao',
@@ -99,9 +117,6 @@ export const VERSOES = [
           'Imagens coladas ou arrastadas nos campos de texto passam a ser guardadas no servidor. Antes, imagens grandes impediam o salvamento.',
           'Imagens muito largas (mais de 1600 pontos) são reduzidas, no máximo 30%.',
           'As imagens que já estavam nos documentos foram mantidas.',
-          'Para remover uma imagem do texto, clique nela e use a lixeira vermelha da barra que aparece sobre a imagem, ou tecle Delete.',
-          'Ao redimensionar uma imagem pelas bolinhas azuis, ela mantém a proporção: muda a largura e a altura acompanha. Uma imagem que ficou achatada volta à proporção certa ao ser redimensionada.',
-          'Corrigido: redimensionar uma imagem que ainda não tinha aparecido na tela a deixava com 20 pontos de altura, como uma faixa fina. Agora o sistema avisa para esperar a imagem aparecer.',
         ],
       },
       {
