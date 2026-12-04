@@ -378,22 +378,27 @@ export default function ItemTrabalhoList() {
   const currentItems = itensOrdenados.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(itensOrdenados.length / itemsPerPage);
 
+  // Leva a lista até a página do item vindo de um documento (targetItemId) e rola até a linha
+  // UMA vez por id. Sem essa trava o efeito rodava a cada desenho (itensOrdenados muda sempre)
+  // e devolvia a página do item depois de Anterior/Próxima, filtro ou ordenação (solicitação 65).
+  const targetItemTratadoRef = React.useRef(null);
   useEffect(() => {
-    if (targetItemId && itensOrdenados.length > 0) {
-      const idx = itensOrdenados.findIndex(i => Number(i.id) === Number(targetItemId));
-      if (idx !== -1) {
-        const targetPage = Math.floor(idx / itemsPerPage) + 1;
-        setCurrentPage(targetPage);
-        // Ensure it scrolls into view after rendering
-        setTimeout(() => {
-          const row = document.getElementById(`row-${targetItemId}`);
-          if (row) {
-            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }, 300);
-      }
+    if (!targetItemId || targetItemTratadoRef.current === targetItemId) return;
+    if (loading) return; // espera a lista chegar do servidor
+    targetItemTratadoRef.current = targetItemId;
+    const idx = itensOrdenados.findIndex(i => Number(i.id) === Number(targetItemId));
+    if (idx !== -1) {
+      const targetPage = Math.floor(idx / itemsPerPage) + 1;
+      setCurrentPage(targetPage);
+      // Ensure it scrolls into view after rendering
+      setTimeout(() => {
+        const row = document.getElementById(`row-${targetItemId}`);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 300);
     }
-  }, [targetItemId, itensOrdenados]);
+  }, [targetItemId, itensOrdenados, loading]);
 
   const handleDeleteClick = (item) => {
 

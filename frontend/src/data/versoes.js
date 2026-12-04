@@ -22,6 +22,22 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2.0.2',
+    data: '04/12/2026',
+    tipo: 'correcao',
+    titulo: 'Lista de Itens de Trabalho: botões Anterior e Próxima',
+    resumo: 'Ao voltar de um documento para a lista de Itens de Trabalho, os botões Anterior e Próxima voltaram a funcionar.',
+    grupos: [
+      {
+        titulo: 'Lista de Itens de Trabalho',
+        itens: [
+          'Corrigido: depois de clicar em "Voltar" num documento, a lista abria na página do item, mas os botões Anterior e Próxima não saíam dessa página, e era preciso abrir a lista de novo pelo menu. Agora a lista abre na página do item, com a linha dele destacada, e depois a paginação funciona normalmente.',
+          'Corrigido: na mesma situação, mudar um filtro, a busca ou a ordenação de uma coluna fazia a lista voltar sozinha para a página do item.',
+        ],
+      },
+    ],
+  },
+  {
     versao: '2026.11.2.0.1',
     data: '02/12/2026',
     tipo: 'correcao',

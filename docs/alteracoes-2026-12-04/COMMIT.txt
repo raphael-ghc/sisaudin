@@ -1,0 +1,13 @@
+Versão 2026.11.2.0.2: Anterior/Próxima da lista de Itens de Trabalho após voltar de documento
+
+Solicitação 65 (só front, sem mudança de banco).
+
+- ItemTrabalhoList: o efeito que leva a lista à página do item vindo de
+  um documento (targetItemId) rodava a cada desenho, porque itensOrdenados
+  muda sempre, e devolvia a página do item depois de Anterior/Próxima,
+  filtro, busca ou ordenação. Agora age uma vez por targetItemId (useRef),
+  só depois que a lista chega do servidor. Destaque da linha mantido;
+  targetItemId continua no endereço.
+- Docs: versoes.js (2026.11.2.0.2), histórico de entregas.
+
+Material: docs/alteracoes-2026-12-04/CORRECAO-PAGINACAO-ITENS-TRABALHO.md
