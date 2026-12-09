@@ -245,6 +245,17 @@ html body .documento.documento .quebra-pagina {
   border-top: 2px dashed #94a3b8;
 }
 
+/* ---------- Marcadores não substituídos (09/12/2026) ----------
+   Texto entre colchetes dos textos padrão do RAI/REAI ("[objeto auditado]"), destacado por
+   destacarMarcadores (utils/marcadores.js). Aparece na prévia e no PDF, de propósito:
+   o PDF com marcador em aberto não deve passar despercebido. */
+html body .documento.documento .marcador-pendente {
+  background-color: #fef08a;
+  color: #dc2626;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 /* ---------- Números do sumário ----------
    O número certo só existe no PDF do servidor (calculado na geração).
    Na tela e no Ctrl+P aparece "–". */

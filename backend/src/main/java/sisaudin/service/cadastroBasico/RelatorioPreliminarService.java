@@ -67,17 +67,7 @@ public class RelatorioPreliminarService {
 
         RelatorioPreliminar novoRelatorio = RelatorioPreliminar.builder()
                 .itemTrabalho(itemTrabalho)
-                .planObjetivo(itemTrabalho.getObjetivoAuditoria())
                 .build();
-                
-        List<sisaudin.model.cadastroBasico.Planejamento> planejamentos = planejamentoRepository.findByItemTrabalhoId(itemTrabalhoId);
-        if (planejamentos != null && !planejamentos.isEmpty()) {
-            sisaudin.model.cadastroBasico.Planejamento plan = planejamentos.get(0);
-            novoRelatorio.setPlanRiscos(plan.getPrincipaisRiscos());
-            novoRelatorio.setPlanEscopo(plan.getEscopo());
-            novoRelatorio.setPlanCriterios(plan.getCriterioUniversoAmostral());
-            novoRelatorio.setPlanAmostra(plan.getAmostra());
-        }
 
         // Se o item já tem relatório final, o preliminar segue o mesmo tipo (e herda o número).
         // Senão, o tipo vem do item: PAINT gera RAI, EXTRA gera REAI (o parâmetro "especial" não decide).
@@ -85,6 +75,11 @@ public class RelatorioPreliminarService {
                 .map(f -> Boolean.TRUE.equals(f.getEspecial()))
                 .orElseGet(() -> DocumentoNumeroService.exigirTipoRelatorioDoItem(itemTrabalho));
         novoRelatorio.setEspecial(ehEspecial);
+
+        // Textos padrão do modelo, com os dados do item e do (primeiro) Planejamento: riscos, escopo e amostra.
+        List<sisaudin.model.cadastroBasico.Planejamento> planejamentos = planejamentoRepository.findByItemTrabalhoId(itemTrabalhoId);
+        sisaudin.model.cadastroBasico.Planejamento plan = planejamentos != null && !planejamentos.isEmpty() ? planejamentos.get(0) : null;
+        aplicarTextosPadrao(novoRelatorio, TextosPadraoRelatorio.gerar(itemTrabalho, ehEspecial, plan));
 
         Integer anoAtual = LocalDate.now().getYear();
         novoRelatorio.setAno(anoAtual);
@@ -168,12 +163,29 @@ public class RelatorioPreliminarService {
         boolean ehEspecial = Boolean.TRUE.equals(especial);
         return numeroService.executarComNumeroReservado(() -> {
             RelatorioPreliminar relatorio = RelatorioPreliminar.builder().especial(ehEspecial).build();
+            // Sem item: os textos padrão saem com os marcadores em aberto
+            aplicarTextosPadrao(relatorio, TextosPadraoRelatorio.gerar(null, ehEspecial, null));
 
             Integer anoAtual = LocalDate.now().getYear();
             relatorio.setAno(anoAtual);
             relatorio.setNumero(numeroService.getNextAvailableNumber("RelatorioPreliminar", anoAtual, null, ehEspecial));
             return repository.save(relatorio);
         });
+    }
+
+    private static void aplicarTextosPadrao(RelatorioPreliminar r, TextosPadraoRelatorio.Textos t) {
+        r.setIntroducao(t.introducao());
+        r.setPlanTextoInicial(t.planTextoInicial());
+        r.setPlanObjetivo(t.planObjetivo());
+        r.setPlanRiscos(t.planRiscos());
+        r.setPlanEscopo(t.planEscopo());
+        r.setPlanLimitacoes(t.planLimitacoes());
+        r.setPlanCriterios(t.planCriterios());
+        r.setPlanProcedimentos(t.planProcedimentos());
+        r.setPlanAmostra(t.planAmostra());
+        r.setPreliminaresTextoInicial(t.preliminaresTextoInicial());
+        r.setConstatacoesTextoInicial(t.constatacoesTextoInicial());
+        r.setConsideracoes(t.consideracoes());
     }
 
     public RelatorioPreliminar findById(Long id) {

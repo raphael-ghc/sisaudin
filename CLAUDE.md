@@ -32,6 +32,7 @@ Cada item de trabalho (PAINT ou EXTRA) recebe documentos: OS, CA, SAI, Planejame
 - Cada item tem só um relatório preliminar. O final herda tipo, número e ano do preliminar.
 - Numeração: sequências separadas para RAI e REAI, por ano; próximo = maior do tipo no ano + 1.
 - Relatórios antigos de item EXTRA foram convertidos para REAI por script (ver histórico, 26/10).
+- **Textos padrão** (modelo Word do RAI, 09/12): gravados só na criação, por `TextosPadraoRelatorio` (preliminar; final sem preliminar; criação sem item). O final criado do preliminar copia os textos dele. Nada é reaplicado depois: relatórios antigos não mudam. Partes entre colchetes (`[objeto auditado]`) são marcadores; os que têm dado no item (ano/nº, PAINT ou Extra PAINT, macroprocesso, objeto, objetivo) ou no primeiro Planejamento (riscos, escopo, amostra) saem preenchidos. A 2.5 não recebe mais o critério do universo amostral. Lista e decisões em `docs/textos-padrao-rai-reai.md` e `-plano.md`.
 
 ### Planejamento e Matriz de Achados
 

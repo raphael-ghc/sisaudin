@@ -17,6 +17,7 @@ import api from '../api/axiosInstance';
 import { API_URL, API_BASE } from '../api/config';
 import debounce from 'lodash.debounce';
 import { Client } from '@stomp/stompjs';
+import { destacarMarcadores, confirmarMarcadoresPendentes } from '../utils/marcadores';
 //import SockJS from 'sockjs-client';
 import imgCabecalho from '../img/ghc_cabecalho.png';
 import imgRodape from '../img/ghc_rodape.png';
@@ -438,7 +439,8 @@ export default function RelatorioPreliminar() {
   const [itemTrabalhoDetailsVisible, setItemTrabalhoDetailsVisible] = useState(true);
 
   // Estados de conteúdo para alimentar o Preview em tempo real
-  const [introducao, setIntroducao] = useState('<p>Este relatório tem como objetivo avaliar as inconformidades listadas na última verificação...</p>');
+  // Começa vazio: os textos padrão vêm do servidor, gravados na criação (TextosPadraoRelatorio.java)
+  const [introducao, setIntroducao] = useState('');
   const [introducaoFiles, setIntroducaoFiles] = useState([]);
   
   const [planejamento, setPlanejamento] = useState({
@@ -452,7 +454,7 @@ export default function RelatorioPreliminar() {
   const [constatacoes, setConstatacoes] = useState([]);
   const [preliminaresTextoInicial, setPreliminaresTextoInicial] = useState('');
   const [constatacoesTextoInicial, setConstatacoesTextoInicial] = useState('');
-  const [consideracoes, setConsideracoes] = useState('<p>Considerações finais da auditoria...</p>');
+  const [consideracoes, setConsideracoes] = useState('');
   const [consideracoesFiles, setConsideracoesFiles] = useState([]);
 
   const [dataInicial, setDataInicial] = useState('');
@@ -1014,6 +1016,7 @@ export default function RelatorioPreliminar() {
 
   const handleGerarPdfServidor = async () => {
     // PDF oficial (padrão de 18/11/2026): CSS da página + folha timbrada desenhada no servidor.
+    if (!confirmarMarcadoresPendentes(docDaPrevia())) return;
     setIsGeneratingPdf(true);
     try {
       await gerarPdfServidor({
@@ -2600,24 +2603,24 @@ export default function RelatorioPreliminar() {
             {/* === PÁGINA 4: CORPO DO RELATÓRIO === */} 
             <div className="page portrait relative" id="page-intro-plan" style={{ pageBreakBefore: 'always', breakBefore: 'page' }}> 
                 <h2 id="preview-intro">1 INTRODUÇÃO</h2> 
-                <div className="texto-comum" dangerouslySetInnerHTML={{ __html: introducao || '<p class="text-gray-400 italic">Preencha a introdução no editor...</p>' }} />
+                <div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(introducao || '<p class="text-gray-400 italic">Preencha a introdução no editor...</p>') }} />
                 
                 <h2 id="preview-plan">2 PLANEJAMENTO DA AUDITORIA</h2> 
-                <div id="preview-plan-texto-inicial" className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: planejamento.textoInicial || '<p class="text-gray-400 italic">Preencha o texto inicial do planejamento no editor...</p>' }} />
-                {planejamento.objetivo && <><h3 id="preview-plan-objetivo">2.1 OBJETIVO DA AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.objetivo }} /></>}
-                {planejamento.riscos && <><h3 id="preview-plan-riscos">2.2 RISCOS ENVOLVIDOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.riscos }} /></>}
-                {planejamento.escopo && <><h3 id="preview-plan-escopo">2.3 ESCOPO DE AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.escopo }} /></>}
-                {planejamento.limitacoes && <><h3 id="preview-plan-limitacoes">2.4 LIMITAÇÕES DE ESCOPO</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.limitacoes }} /></>}
-                {planejamento.criterios && <><h3 id="preview-plan-criterios">2.5 CRITÉRIOS LEGAIS E DE REFERÊNCIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.criterios }} /></>}
-                {planejamento.procedimentos && <><h3 id="preview-plan-procedimentos">2.6 PRINCIPAIS PROCEDIMENTOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.procedimentos }} /></>}
-                {planejamento.amostra && <><h3 id="preview-plan-amostra">2.7 SELEÇÃO DA AMOSTRA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: planejamento.amostra }} /></>}
+                <div id="preview-plan-texto-inicial" className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.textoInicial || '<p class="text-gray-400 italic">Preencha o texto inicial do planejamento no editor...</p>') }} />
+                {planejamento.objetivo && <><h3 id="preview-plan-objetivo">2.1 OBJETIVO DA AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.objetivo) }} /></>}
+                {planejamento.riscos && <><h3 id="preview-plan-riscos">2.2 RISCOS ENVOLVIDOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.riscos) }} /></>}
+                {planejamento.escopo && <><h3 id="preview-plan-escopo">2.3 ESCOPO DE AUDITORIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.escopo) }} /></>}
+                {planejamento.limitacoes && <><h3 id="preview-plan-limitacoes">2.4 LIMITAÇÕES DE ESCOPO</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.limitacoes) }} /></>}
+                {planejamento.criterios && <><h3 id="preview-plan-criterios">2.5 CRITÉRIOS LEGAIS E DE REFERÊNCIA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.criterios) }} /></>}
+                {planejamento.procedimentos && <><h3 id="preview-plan-procedimentos">2.6 PRINCIPAIS PROCEDIMENTOS</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.procedimentos) }} /></>}
+                {planejamento.amostra && <><h3 id="preview-plan-amostra">2.7 SELEÇÃO DA AMOSTRA</h3><div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(planejamento.amostra) }} /></>}
             </div>
 
             {/* === PÁGINA 5: INFORMAÇÕES PRELIMINARES E CONSTATAÇÕES === */} 
             <div className="page portrait relative" id="page-preliminares-constatacoes"> 
                 <h2 id="preview-preliminares">3 INFORMAÇÕES PRELIMINARES</h2> 
                 {preliminaresTextoInicial ? (
-                  <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: preliminaresTextoInicial }} />
+                  <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: destacarMarcadores(preliminaresTextoInicial) }} />
                 ) : (
                   <div className="texto-comum" style={{ marginBottom: '20px' }}> 
                       <p>Abaixo são detalhadas as informações preliminares levantadas pela equipe de auditoria.</p> 
@@ -2626,13 +2629,13 @@ export default function RelatorioPreliminar() {
                 {preliminares.length === 0 ? <p className="italic text-gray-500 mb-6">Nenhuma informação preliminar registrada.</p> : preliminares.map((p, i) => (
                   <React.Fragment key={p.id}>
                     <h3 id={`preview-preliminar-${p.id}`}>INFORMAÇÃO {(i+1).toString().padStart(2, '0')} - {p.titulo ? p.titulo.toUpperCase() : 'SEM TÍTULO'}</h3>
-                    <div className="texto-comum" dangerouslySetInnerHTML={{ __html: p.content }} />
+                    <div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(p.content) }} />
                   </React.Fragment>
                 ))}
 
                 <h2 id="preview-constatacoes">4 CONSTATAÇÕES E RECOMENDAÇÕES</h2> 
                 {constatacoesTextoInicial ? (
-                  <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: constatacoesTextoInicial }} />
+                  <div className="texto-comum" style={{ marginBottom: '20px' }} dangerouslySetInnerHTML={{ __html: destacarMarcadores(constatacoesTextoInicial) }} />
                 ) : (
                   <div className="texto-comum" style={{ marginBottom: '20px' }}> 
                       <p>Abaixo são detalhadas as inconformidades mapeadas pela equipe técnica, bem como as recomendações emitidas, estruturadas e direcionadas por Gerência Destinatária responsável pela implementação.</p> 
@@ -2652,7 +2655,7 @@ export default function RelatorioPreliminar() {
                   return (
                     <div key={c.id}>
                       <h3 id={`preview-constatacao-${c.id}`}>CONSTATAÇÃO {(i+1).toString().padStart(2, '0')} - {c.titulo ? c.titulo.toUpperCase() : 'SEM TÍTULO'}</h3>
-                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: c.content }} />
+                      <div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(c.content) }} />
                       
                       {Object.keys(recsPorGerencia).length > 0 && (
                         <h4 style={{ fontWeight: 'bold', fontSize: '10.5pt', color: 'var(--ghc-primary)', marginTop: '20px', marginBottom: '10px', textTransform: 'uppercase', borderBottom: '1px solid var(--border-color)', paddingBottom: '4px' }}>
@@ -2677,7 +2680,7 @@ export default function RelatorioPreliminar() {
                                   const displayIndex = originalIndex !== -1 ? originalIndex + 1 : ri + 1;
                                   return (
                                     <>
-                                      <div dangerouslySetInnerHTML={{ __html: `<strong>RECOMENDAÇÃO ${displayIndex.toString().padStart(2, '0')}:</strong> ` + r.content }} />
+                                      <div dangerouslySetInnerHTML={{ __html: destacarMarcadores(`<strong>RECOMENDAÇÃO ${displayIndex.toString().padStart(2, '0')}:</strong> ` + r.content) }} />
                                       <div className="rec-meta">
                                           <span><strong>Nível de Risco:</strong> <span className={`badge-risco ${bgBadge}`}>{r.nivelRisco || 'N/D'}</span></span>
                                           <span><strong>Data Limite:</strong> <span>{formatDataBr(r.dataLimite)}</span></span>
@@ -2702,7 +2705,7 @@ export default function RelatorioPreliminar() {
                 })}
 
                 <h2 id="preview-consideracoes">5 CONSIDERAÇÕES FINAIS</h2> 
-                <div className="texto-comum" dangerouslySetInnerHTML={{ __html: consideracoes || '<p class="text-gray-400 italic">Preencha as considerações finais...</p>' }} />
+                <div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(consideracoes || '<p class="text-gray-400 italic">Preencha as considerações finais...</p>') }} />
 
                 <div style={{ marginTop: '50px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
                     <p style={{ fontWeight: 'bold', fontSize: '11pt', marginBottom: '60px', color: '#000' }}>Responsáveis por este trabalho de Auditoria:</p>
@@ -2775,16 +2778,16 @@ export default function RelatorioPreliminar() {
                       {activeQuadrosCount > 0 && (
                         <div className="matriz-container" style={{ gridTemplateColumns: `repeat(${activeQuadrosCount}, 1fr)` }}> 
                             {showFato && (
-                              <div className="matriz-box box-fato"> <div className="matriz-header">O FATO (SITUAÇÃO)</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: c.resumoFato?.replace(/\n/g, '<br/>') }} /> </div> 
+                              <div className="matriz-box box-fato"> <div className="matriz-header">O FATO (SITUAÇÃO)</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: destacarMarcadores(c.resumoFato?.replace(/\n/g, '<br/>')) }} /> </div> 
                             )}
                             {showCriterio && (
-                              <div className="matriz-box box-criterio"> <div className="matriz-header">CRITÉRIO (REGRA)</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: c.resumoCriterio?.replace(/\n/g, '<br/>') }} /> </div> 
+                              <div className="matriz-box box-criterio"> <div className="matriz-header">CRITÉRIO (REGRA)</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: destacarMarcadores(c.resumoCriterio?.replace(/\n/g, '<br/>')) }} /> </div> 
                             )}
                             {showCausa && (
-                              <div className="matriz-box box-causa"> <div className="matriz-header">CAUSA PROVÁVEL</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: c.resumoCausa?.replace(/\n/g, '<br/>') }} /> </div> 
+                              <div className="matriz-box box-causa"> <div className="matriz-header">CAUSA PROVÁVEL</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: destacarMarcadores(c.resumoCausa?.replace(/\n/g, '<br/>')) }} /> </div> 
                             )}
                             {showImpacto && (
-                              <div className="matriz-box box-impacto"> <div className="matriz-header">IMPACTO E RISCO</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: c.resumoImpacto?.replace(/\n/g, '<br/>') }} /> </div> 
+                              <div className="matriz-box box-impacto"> <div className="matriz-header">IMPACTO E RISCO</div> <div className="matriz-text" dangerouslySetInnerHTML={{ __html: destacarMarcadores(c.resumoImpacto?.replace(/\n/g, '<br/>')) }} /> </div> 
                             )}
                         </div>
                       )}
@@ -2814,7 +2817,7 @@ export default function RelatorioPreliminar() {
                                   <tr key={r.id} className="sep-rec"> 
                                       <td>
                                         <strong style={{ color: 'var(--ghc-primary)' }}>RECOMENDAÇÃO {(ri+1).toString().padStart(2, '0')}:</strong>
-                                        <div dangerouslySetInnerHTML={{ __html: r.content }} />
+                                        <div dangerouslySetInnerHTML={{ __html: destacarMarcadores(r.content) }} />
                                       </td> 
                                       <td>{r.gerencia || 'Não definida'}</td> 
                                       <td>{formatDataBr(r.dataLimite)}</td> 
@@ -2864,7 +2867,7 @@ export default function RelatorioPreliminar() {
                     
                     {anexo.tipo === 'texto' ? (
                       <>
-                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: anexo.content }} />
+                        <div className="texto-comum" dangerouslySetInnerHTML={{ __html: destacarMarcadores(anexo.content) }} />
                         <ListaArquivosAnexo arquivos={allFiles} />
                       </>
                     ) : (

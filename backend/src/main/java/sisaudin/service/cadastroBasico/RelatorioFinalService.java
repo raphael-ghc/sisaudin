@@ -41,6 +41,9 @@ public class RelatorioFinalService {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    private sisaudin.repository.cadastroBasico.PlanejamentoRepository planejamentoRepository;
+
     public RelatorioFinal getOrCreateByItemTrabalhoId(Long itemTrabalhoId) {
         return getOrCreateByItemTrabalhoId(itemTrabalhoId, null);
     }
@@ -82,6 +85,13 @@ public class RelatorioFinalService {
             novoRelatorio.setEspecial(ehEspecial);
             novoRelatorio.setAno(anoAtual);
             novoRelatorio.setNumero(numeroService.getNextAvailableNumber("RelatorioFinal", anoAtual, itemTrabalhoId, ehEspecial));
+        }
+        if (preliminarOpt.isEmpty()) {
+            // Sem preliminar para copiar: textos padrão do modelo, como na criação do preliminar
+            List<Planejamento> planejamentos = planejamentoRepository.findByItemTrabalhoId(itemTrabalhoId);
+            Planejamento plan = planejamentos != null && !planejamentos.isEmpty() ? planejamentos.get(0) : null;
+            aplicarTextosPadrao(novoRelatorio,
+                    TextosPadraoRelatorio.gerar(itemTrabalho, Boolean.TRUE.equals(novoRelatorio.getEspecial()), plan));
         }
         if (preliminarOpt.isPresent()) {
             RelatorioPreliminar preliminar = preliminarOpt.get();
@@ -257,12 +267,29 @@ public class RelatorioFinalService {
         boolean ehEspecial = Boolean.TRUE.equals(especial);
         return numeroService.executarComNumeroReservado(() -> {
             RelatorioFinal relatorio = RelatorioFinal.builder().especial(ehEspecial).build();
+            // Sem item: os textos padrão saem com os marcadores em aberto
+            aplicarTextosPadrao(relatorio, TextosPadraoRelatorio.gerar(null, ehEspecial, null));
 
             Integer anoAtual = LocalDate.now().getYear();
             relatorio.setAno(anoAtual);
             relatorio.setNumero(numeroService.getNextAvailableNumber("RelatorioFinal", anoAtual, null, ehEspecial));
             return repository.save(relatorio);
         });
+    }
+
+    private static void aplicarTextosPadrao(RelatorioFinal r, TextosPadraoRelatorio.Textos t) {
+        r.setIntroducao(t.introducao());
+        r.setPlanTextoInicial(t.planTextoInicial());
+        r.setPlanObjetivo(t.planObjetivo());
+        r.setPlanRiscos(t.planRiscos());
+        r.setPlanEscopo(t.planEscopo());
+        r.setPlanLimitacoes(t.planLimitacoes());
+        r.setPlanCriterios(t.planCriterios());
+        r.setPlanProcedimentos(t.planProcedimentos());
+        r.setPlanAmostra(t.planAmostra());
+        r.setPreliminaresTextoInicial(t.preliminaresTextoInicial());
+        r.setConstatacoesTextoInicial(t.constatacoesTextoInicial());
+        r.setConsideracoes(t.consideracoes());
     }
 
     public RelatorioFinal findById(Long id) {

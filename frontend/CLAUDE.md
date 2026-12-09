@@ -29,6 +29,7 @@ React 19 + Vite, Tailwind, Axios. Telas em `src/pages`, chamadas de API em `src/
 - O editor mantém os parágrafos lado a lado (`normalizarParagrafos` no `RichTextEditor`): texto solto no nível de cima vai para um `<p>` e `<p>` dentro de `<p>` é desfeito. Sem isso o Enter do Chrome aninha parágrafos, e o editor fica diferente da prévia (o navegador desaninha ao ler o HTML salvo).
 - Valor de campo de texto em grade (`grid-cols-[...]`) na prévia: o `documento.css` dá `min-width: 0` às células de `.grid`; sem isso a palavra longa alarga a coluna e passa da folha.
 - Título novo no sumário precisa de `id` no corpo (o `.toc-link` aponta para `#id`).
+- Marcadores (09/12): no RAI-P/RAI-F, todo HTML da prévia passa por `destacarMarcadores` (`src/utils/marcadores.js`), que marca qualquer `[...]` de 3 ou mais caracteres com `.marcador-pendente` (amarelo, também no PDF). Conteúdo novo na prévia desses relatórios precisa passar por ela. "Gerar PDF" pergunta antes quando há marcador (`confirmarMarcadoresPendentes`).
 - Prévia em janela separada (`components/JanelaDocumento.jsx`: `usePreviaEmJanela`, `PreviaDestino`, `BotaoJanela`): com a janela aberta a prévia é desenhada nela (portal); código que procura elementos da prévia usa `previa.docDaPrevia()`, não `document`.
 - Imagens no editor: toda imagem base64 vai para `POST /api/imagens`; o texto guarda `/uploads/imagens/...`.
 
