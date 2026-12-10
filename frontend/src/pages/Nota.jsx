@@ -1890,8 +1890,8 @@ export default function Nota() {
                 
                 {constatacoes.length === 0 ? <p className="italic text-gray-500">O Plano de Ação será gerado automaticamente quando houverem Constatações cadastradas.</p> : constatacoes.map((c, i) => {
                   return (
-                    <div key={c.id || i} style={{ marginBottom: 40 }}>
-                      <div style={{ marginTop: 5, fontSize: '10pt', fontWeight: 'bold', color: 'var(--ghc-primary)', textTransform: 'uppercase' }}>CONSTATAÇÃO 3.{i+1}{c.titulo ? ` - ${c.titulo}` : ''}</div> 
+                    <div key={c.id || i} className="plano-acao-constatacao" style={{ marginBottom: 40 }}>
+                      <div className="plano-acao-titulo" style={{ marginTop: 5, fontSize: '10pt', fontWeight: 'bold', color: 'var(--ghc-primary)', textTransform: 'uppercase' }}>CONSTATAÇÃO 3.{i+1}{c.titulo ? ` - ${c.titulo}` : ''}</div> 
                       
                       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 10, fontSize: '9pt' }}> 
                           <thead> 

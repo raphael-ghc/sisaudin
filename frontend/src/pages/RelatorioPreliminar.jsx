@@ -2773,8 +2773,8 @@ export default function RelatorioPreliminar() {
                   const activeQuadrosCount = [showFato, showCriterio, showCausa, showImpacto].filter(Boolean).length;
 
                   return (
-                    <div key={c.id} style={{ marginBottom: 40 }}>
-                      <div style={{ marginTop: 5, fontSize: '10pt', fontWeight: 'bold', color: 'var(--ghc-primary)', textTransform: 'uppercase' }}>CONSTATAÇÃO {(i+1).toString().padStart(2, '0')}{c.titulo ? `: ${c.titulo}` : ''}</div> 
+                    <div key={c.id} className="plano-acao-constatacao" style={{ marginBottom: 40 }}>
+                      <div className="plano-acao-titulo" style={{ marginTop: 5, fontSize: '10pt', fontWeight: 'bold', color: 'var(--ghc-primary)', textTransform: 'uppercase' }}>CONSTATAÇÃO {(i+1).toString().padStart(2, '0')}{c.titulo ? `: ${c.titulo}` : ''}</div> 
                       {activeQuadrosCount > 0 && (
                         <div className="matriz-container" style={{ gridTemplateColumns: `repeat(${activeQuadrosCount}, 1fr)` }}> 
                             {showFato && (
