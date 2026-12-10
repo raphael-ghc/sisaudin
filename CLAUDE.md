@@ -8,6 +8,7 @@ Sistema de auditoria interna do GHC. **Este repositório é uma cópia de teste*
 - `frontend/` — React 19 + Vite. Regras e armadilhas em `frontend/CLAUDE.md`.
 - `docs/HISTORICO-ENTREGAS.md` — entregas por data, versões, checklists, planos pendentes (segurança, anexos por id, processo). Leia quando o assunto for implantação, versão ou uma entrega antiga.
 - `docs/alteracoes-<data>/` — material de cada entrega.
+- `docs/solicitacoes/SOL-<id>/` — passagem entre os agentes do processo de desenvolvimento (`01-triagem.md`, `02-analise.md`…). A fila vem da planilha de solicitações; o agente 1 é o comando `/triagem` (`.claude/skills/triagem/SKILL.md`, que descreve as colunas e o Status Dev).
 
 ## Regras gerais
 
