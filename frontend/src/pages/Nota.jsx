@@ -624,7 +624,7 @@ export default function Nota() {
     const cartaoMatch = typeof pessoaStr === 'string' ? pessoaStr.match(/Cartão:\s*([^)]+)/) : null;
     const cartao = cartaoMatch ? cartaoMatch[1] : (pessoaStr.cartaoPonto || '-');
     return (
-      <div style={{ width: '280px', textAlign: 'center', marginBottom: '20px', pageBreakInside: 'avoid' }}>
+      <div className="assinatura" style={{ display: 'inline-block', verticalAlign: 'top', width: '280px', textAlign: 'center', margin: '0 15px 50px', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
         <div style={{ borderTop: '1px solid #000', margin: '0 auto 5px auto', width: '240px' }}></div>
         <div style={{ fontWeight: 'bold', fontSize: '10pt', color: '#000' }}>{nome}</div>
         <div style={{ fontSize: '9pt', color: '#000', marginTop: '2px' }}>{cargo}</div>
@@ -1852,10 +1852,10 @@ export default function Nota() {
 
                 {/* BLOCO DE ASSINATURAS DO TRABALHO */}
                 <div style={{ marginTop: '50px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
-                    <p style={{ fontWeight: 'bold', fontSize: '11pt', marginBottom: '50px', color: '#000' }}>
+                    <p style={{ fontWeight: 'bold', fontSize: '11pt', marginBottom: '50px', color: '#000', breakAfter: 'avoid', pageBreakAfter: 'avoid' }}>
                       Responsáveis por esta Nota de Auditoria:
                     </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '30px', rowGap: '40px' }}>
+                    <div className="assinaturas-grade" style={{ textAlign: 'center' }}>
                         {selectedItemData?.responsavel ? (
                           renderSignature(selectedItemData.responsavel, 'Auditor(a) Responsável')
                         ) : (
@@ -1866,10 +1866,10 @@ export default function Nota() {
                 </div>
 
                 <div style={{ marginTop: '40px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
-                    <p style={{ fontSize: '11pt', marginBottom: '50px', textAlign: 'justify', color: '#000' }}>
+                    <p style={{ fontSize: '11pt', marginBottom: '50px', textAlign: 'justify', color: '#000', breakAfter: 'avoid', pageBreakAfter: 'avoid' }}>
                       Tendo acompanhado a execução e supervisionado a elaboração desta Nota de Auditoria, aprovo o presente documento.
                     </p>
-                    <div style={{ display: 'flex', justifyContent: 'center' }}>
+                    <div className="assinaturas-grade" style={{ textAlign: 'center' }}>
                         {selectedItemData?.supervisor ? (
                           renderSignature(selectedItemData.supervisor, 'Supervisor(a) da Gerência de Auditoria Interna')
                         ) : (

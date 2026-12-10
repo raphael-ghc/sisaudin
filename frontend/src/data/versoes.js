@@ -22,6 +22,39 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2.0.3',
+    data: '10/12/2026',
+    tipo: 'correcao',
+    titulo: 'Textos padrão do RAI/REAI, Plano de Ação em paisagem e assinaturas',
+    resumo: 'RAI e REAI novos já começam com os textos do modelo; o Plano de Ação e a Matriz de Planejamento saem em paisagem no PDF; as assinaturas não se separam mais do texto de aprovação.',
+    grupos: [
+      {
+        titulo: 'Textos padrão do RAI e do REAI',
+        itens: [
+          'Ao criar um relatório preliminar (RAI ou REAI), as seções já vêm preenchidas com os textos do modelo oficial do relatório. O relatório final criado a partir do preliminar copia os textos dele.',
+          'Partes entre colchetes, como [objeto auditado], são lugares para completar. As que o sistema conhece (ano e número, PAINT ou Extra PAINT, macroprocesso, objeto, objetivo e, do primeiro Planejamento, riscos, escopo e amostra) já vêm preenchidas.',
+          'Na prévia e no PDF, o que ainda está entre colchetes aparece destacado em amarelo. Ao gerar o PDF com algum marcador pendente, o sistema pergunta antes de continuar.',
+          'Os reportes do relatório final começam com o texto padrão do modelo.',
+          'Relatórios já existentes não mudam.',
+        ],
+      },
+      {
+        titulo: 'Plano de Ação e Matriz de Planejamento',
+        itens: [
+          'Corrigido: no PDF gerado no servidor, o Plano de Ação (RAI, REAI, Nota Preliminar e Nota Final) e a Matriz de Planejamento saíam em folha em pé. Agora saem em folha deitada (paisagem), com o logotipo centralizado.',
+          'No Plano de Ação do RAI Final e da Nota Final, a constatação aparece como "CONSTATAÇÃO 01: título", igual ao resto do documento (antes aparecia "CONSTATAÇÃO 4.1").',
+          'Na quebra de página, o título da constatação do Plano de Ação não fica mais sozinho no fim da página, separado das recomendações.',
+        ],
+      },
+      {
+        titulo: 'Assinaturas',
+        itens: [
+          'Corrigido: com muitos responsáveis pelo trabalho, o texto "Tendo acompanhado a execução e supervisionado a elaboração…" podia ficar sozinho numa página e as assinaturas dos supervisores irem para a página seguinte. Agora o texto e as assinaturas ficam sempre juntos. Vale para RAI, REAI, notas, Nota Técnica e Parecer.',
+        ],
+      },
+    ],
+  },
+  {
     versao: '2026.11.2.0.2',
     data: '04/12/2026',
     tipo: 'correcao',
