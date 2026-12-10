@@ -206,11 +206,16 @@ public class PdfGeneratorService {
         return null;
     }
 
-    /** Margens da folha timbrada; vencem as margens que as telas ainda declaram no próprio CSS. */
+    /**
+     * Margens da folha timbrada; vencem as margens que as telas ainda declaram no próprio CSS.
+     * Sem "size" aqui: o A4 retrato vem do documento.css e do setFormat("A4"). Um size nesta
+     * regra (a última do documento) anula, no Chromium, o "size: A4 landscape" das páginas
+     * nomeadas (Plano de Ação do RAI/REAI e das notas, Matriz de Planejamento), que saíam em retrato.
+     */
     private static void aplicarMargens(Document doc, boolean temNotas) {
         String base = temNotas ? MARGEM_BASE_COM_NOTAS : MARGEM_BASE;
         doc.head().append("<style>" +
-                "@page { size: A4; margin: " + MARGEM_TOPO + " " + MARGEM_DIREITA + " " + base + " " + MARGEM_ESQUERDA + " !important; }" +
+                "@page { margin: " + MARGEM_TOPO + " " + MARGEM_DIREITA + " " + base + " " + MARGEM_ESQUERDA + " !important; }" +
                 "@page capa { margin: " + MARGEM_CAPA + " !important; }" +
                 "</style>");
     }
@@ -330,10 +335,11 @@ public class PdfGeneratorService {
 
                     boolean ehCapa = temCapa && i == 1;
                     if (!ehCapa) {
-                        // Cabeçalho: logotipo
+                        // Cabeçalho: logotipo centralizado (no retrato dá LOGO_X; na paisagem fica no meio)
                         if (logo != null) {
                             float alturaLogo = LOGO_LARGURA * logo.getHeight() / logo.getWidth();
-                            cs.drawImage(logo, LOGO_X, altura - LOGO_TOPO - alturaLogo, LOGO_LARGURA, alturaLogo);
+                            float xLogo = Math.max(LOGO_X, (largura - LOGO_LARGURA) / 2f);
+                            cs.drawImage(logo, xLogo, altura - LOGO_TOPO - alturaLogo, LOGO_LARGURA, alturaLogo);
                         }
                         // Rodapé: faixa www.ghc.com.br, encostada na borda direita
                         if (faixa != null) {

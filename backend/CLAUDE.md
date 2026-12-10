@@ -29,6 +29,7 @@ Java 17, Spring Boot 4, JPA/Hibernate, MySQL. Pacote `sisaudin`. As entidades s�
 
 - Recebe o HTML da prévia com o CSS da página; não força fonte. Desenha a folha timbrada com o PDFBox (capa sem ela; numeração visível a partir de `#page-sumario`) e liga o sumário ao título pelo `href="#id"` do `.toc-link`.
 - Margens em `MARGEM_*` e `MARGEM_*_PT` (topo 30, base 26, laterais 15 mm) — iguais ao `@page` de `frontend/src/styles/documento.css`; mude nos dois. Topo e base menores esbarram no logotipo (~22 mm do topo) e no rodapé (~15 a 20 mm da base).
+- O `@page` que `aplicarMargens` acrescenta não leva `size` (10/12): no Chromium ele vence o `size: A4 landscape` das páginas nomeadas (`landscape-page` do Plano de Ação no RAI/REAI/NA, `landscape` da Matriz de Planejamento no `index.css`) e as deixava em retrato. O A4 vem do `documento.css` e do `setFormat("A4")`. O logotipo é centralizado pela largura da página.
 - Não ligue o `prettyPrint` do Jsoup: cria linhas em branco nos textos com `white-space: pre-line`.
 - O Chromium fica aberto entre gerações, numa thread só (o Playwright não aceita várias).
 
