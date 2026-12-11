@@ -1,0 +1,11 @@
+*Sisaudin atualizado — versão 2026.11.2.0.3* ✅
+
+Pessoal, no primeiro acesso apertem *Ctrl+F5* para carregar as telas novas.
+
+📝 *Textos padrão no RAI e no REAI* — relatório preliminar novo já vem com os textos do modelo oficial. O que está entre colchetes, como [objeto auditado], é para completar; o que o sistema conhece (número, objeto, objetivo, macroprocesso, riscos, escopo, amostra do Planejamento) já vem preenchido. O que faltar aparece em *amarelo* na prévia e no PDF, e o sistema avisa antes de gerar o PDF. Relatórios já existentes não mudam.
+
+📄 *Plano de Ação em paisagem* — no PDF, o Plano de Ação (RAI, REAI e notas) e a Matriz de Planejamento saem com a folha deitada. A constatação aparece como "CONSTATAÇÃO 01: título" e não fica mais separada das recomendações na troca de página.
+
+✍️ *Assinaturas* — com muitos auditores na equipe, o texto "Tendo acompanhado a execução…" ficava sozinho numa página e as assinaturas dos supervisores iam para a seguinte. Corrigido: agora todas as assinaturas ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Basta gerar o PDF de novo.
+
+Detalhes em *Sisaudin > Versões do Sisaudin*. Erros e pedidos em *Sisaudin > Solicitar Mudanças*. 🙏

@@ -50,6 +50,7 @@ export const VERSOES = [
         titulo: 'Assinaturas',
         itens: [
           'Corrigido: com muitos responsáveis pelo trabalho, o texto "Tendo acompanhado a execução e supervisionado a elaboração…" podia ficar sozinho numa página e as assinaturas dos supervisores irem para a página seguinte. Agora o texto e as assinaturas ficam sempre juntos. Vale para RAI, REAI, notas, Nota Técnica e Parecer.',
+          'As assinaturas da equipe e as dos supervisores ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Quando não cabem, a equipe fica numa página e o texto de aprovação, com as assinaturas dos supervisores, na seguinte.',
         ],
       },
     ],

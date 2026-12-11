@@ -1,0 +1,49 @@
+Assunto: Sisaudin atualizado: versão 2026.11.2.0.3 (textos padrão do RAI/REAI, Plano de Ação em paisagem e assinaturas no PDF)
+
+Prezados(as),
+
+O Sisaudin recebeu a atualização 2026.11.2.0.3, implantada em [data]. Ela traz os textos padrão do relatório de auditoria e duas correções no PDF dos documentos.
+
+ANTES DE COMEÇAR
+
+No primeiro acesso depois da atualização, apertem Ctrl+F5. Isso carrega a versão nova das telas.
+
+
+1. TEXTOS PADRÃO DO RAI E DO REAI
+
+- Ao criar um relatório preliminar (RAI ou REAI), as seções já vêm preenchidas com os textos do modelo oficial do relatório.
+- O relatório final criado a partir do preliminar copia os textos do preliminar. Os reportes do relatório final começam com o texto padrão do modelo.
+- Partes entre colchetes, como [objeto auditado], são lugares para completar. As que o sistema conhece já vêm preenchidas: ano e número, PAINT ou Extra PAINT, macroprocesso, objeto e objetivo (do item de trabalho) e riscos, escopo e amostra (do primeiro Planejamento do item). Por isso, vale criar o Planejamento antes do relatório.
+- O que ainda estiver entre colchetes aparece destacado em amarelo na prévia e no PDF. Ao gerar o PDF com algum marcador pendente, o sistema pergunta se deseja continuar.
+- Relatórios já existentes não mudam: os textos padrão entram só nos relatórios criados a partir desta versão.
+
+
+2. PLANO DE AÇÃO E MATRIZ DE PLANEJAMENTO EM PAISAGEM
+
+- No PDF, o Plano de Ação (Anexo A do RAI, do REAI, da Nota Preliminar e da Nota Final) e a Matriz de Planejamento saem em folha deitada (paisagem), com o logotipo centralizado.
+- No Plano de Ação do RAI Final e da Nota Final, a constatação aparece como "CONSTATAÇÃO 01: título", igual ao resto do documento (antes aparecia "CONSTATAÇÃO 4.1").
+- Na troca de página, o título da constatação não fica mais sozinho no fim da página, separado das recomendações.
+
+
+3. ASSINATURAS NO PDF
+
+- Quando a equipe tinha muitos auditores, o texto "Tendo acompanhado a execução e supervisionado a elaboração…" podia ficar sozinho numa página e as assinaturas dos supervisores irem para a página seguinte.
+- Agora o texto e as assinaturas ficam sempre juntos. Vale para RAI, REAI, notas, Nota Técnica e Parecer.
+- As assinaturas da equipe e as dos supervisores ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Quando não cabem, a equipe fica numa página e o texto de aprovação, com as assinaturas dos supervisores, na seguinte.
+- Para os documentos que já saíram com esse problema, basta gerar o PDF de novo.
+
+
+O detalhe de cada mudança está no menu Sisaudin > Versões do Sisaudin.
+
+
+PEDIDOS DE MELHORIA E RELATOS DE ERRO
+
+Pedidos de melhoria e relatos de erro devem ser registrados pelo menu Sisaudin > Solicitar Mudanças. Para facilitar a análise, informem:
+- a hora em que aconteceu;
+- o documento (tipo, número e item de trabalho);
+- a mensagem que apareceu, de preferência com um print da tela.
+
+Atenciosamente,
+
+[Nome]
+[Setor / contato]
