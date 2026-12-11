@@ -1863,7 +1863,6 @@ export default function Nota() {
                         ) : (
                           renderSignature('Equipe de Auditoria Interna (AUDIN)', 'Auditor(a)')
                         )}
-                        {selectedItemData?.supervisorTecnico && renderSignature(selectedItemData.supervisorTecnico, 'Supervisor(a) Técnico(a)')}
                     </div>
                 </div>
 
@@ -1872,8 +1871,11 @@ export default function Nota() {
                       Tendo acompanhado a execução e supervisionado a elaboração desta Nota de Auditoria, aprovo o presente documento.
                     </p>
                     <div className="assinaturas-grade" style={{ textAlign: 'center', marginTop: '-50px' }}>
+                        {/* Supervisor Técnico ao lado do Gerente; se for a mesma pessoa, assina uma vez, como Gerente. */}
+                        {selectedItemData?.supervisorTecnico && selectedItemData.supervisorTecnico.id !== selectedItemData?.supervisor?.id
+                          && renderSignature(selectedItemData.supervisorTecnico, 'Supervisor(a) Técnico(a)')}
                         {selectedItemData?.supervisor ? (
-                          renderSignature(selectedItemData.supervisor, 'Supervisor(a) da Gerência de Auditoria Interna')
+                          renderSignature(selectedItemData.supervisor, 'Gerente da Auditoria Interna')
                         ) : (
                           renderSignature('Gestão da AUDIN', 'Gerência de Auditoria Interna')
                         )}

@@ -6,6 +6,8 @@ Pessoal, no primeiro acesso apertem *Ctrl+F5* para carregar as telas novas.
 
 📄 *Plano de Ação em paisagem* — no PDF, o Plano de Ação (RAI, REAI e notas) e a Matriz de Planejamento saem com a folha deitada. A constatação aparece como "CONSTATAÇÃO 01: título" e não fica mais separada das recomendações na troca de página. Também não saem mais páginas em branco no RAI Final e na Nota Final (como a que aparecia antes do Plano de Ação).
 
-✍️ *Assinaturas* — com muitos auditores na equipe, o texto "Tendo acompanhado a execução…" ficava sozinho numa página e as assinaturas dos supervisores iam para a seguinte. Corrigido: agora todas as assinaturas ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Basta gerar o PDF de novo.
+✍️ *Assinaturas* — com muitos auditores na equipe, o texto "Tendo acompanhado a execução…" ficava sozinho numa página e as assinaturas dos supervisores iam para a seguinte. Corrigido: agora todas as assinaturas ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Basta gerar o PDF de novo. O Supervisor Técnico agora assina ao lado do Gerente, abaixo do texto de aprovação.
+
+👥 *Item de Trabalho* — o campo "Supervisor" virou *Gerente*, e Gerente e Supervisor Técnico têm a opção "(em branco)".
 
 Detalhes em *Sisaudin > Versões do Sisaudin*. Erros e pedidos em *Sisaudin > Solicitar Mudanças*. 🙏

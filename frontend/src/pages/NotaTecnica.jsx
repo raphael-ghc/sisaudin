@@ -2132,7 +2132,7 @@ const [analiseFatos, setAnaliseFatos] = useState('');
                           return (
                             <>
                               {showSupTec && renderSignature(supervisorTecnicoSelecionado, 'Supervisor(a) Técnico(a)')}                              
-                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Supervisor(a) da Gerência Técnica Interna')}
+                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Gerente Técnico Interno')}
                             </>
                           );
                         })()}

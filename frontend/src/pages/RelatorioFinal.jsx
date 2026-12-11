@@ -2859,7 +2859,7 @@ export default function RelatorioFinal() {
                           return (
                             <>
                               {responsavelSelecionado && renderSignature(responsavelSelecionado, 'Auditor(a) Responsável')}
-                              {showSupTec && renderSignature(supervisorTecnicoSelecionado, 'Supervisor(a) Técnico(a)')}
+                              {/* Supervisor Técnico assina no bloco de aprovação, ao lado do Gerente. */}
                               {equipeSelecionada
                                 .filter((eq) => {
                                   const nomeEq = getNome(eq);
@@ -2889,7 +2889,7 @@ export default function RelatorioFinal() {
                           return (
                             <>
                               {showSupTec && renderSignature(supervisorTecnicoSelecionado, 'Supervisor(a) Técnico(a)')}                              
-                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Supervisor(a) da Gerência de Auditoria Interna')}
+                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Gerente da Auditoria Interna')}
                             </>
                           );
                         })()}

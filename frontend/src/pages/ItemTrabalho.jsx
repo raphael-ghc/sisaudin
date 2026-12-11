@@ -20,13 +20,15 @@ const getRiscoColor = (risco) => {
 };
 
 // Componente simples de Combo Pesquisável (Custom Select com Busca)
-const SearchableSelect = ({ value, onChange, options, placeholder, id }) => {
+// permitirVazio: mostra "(em branco)" no início da lista; escolhê-lo limpa o campo (grava nulo).
+const SearchableSelect = ({ value, onChange, options, placeholder, id, permitirVazio = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  
-  const filteredOptions = options.filter(opt => 
+
+  const filteredOptions = options.filter(opt =>
     opt.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const mostrarVazio = permitirVazio && !searchTerm;
 
   return (
     <div className="relative">
@@ -59,6 +61,18 @@ const SearchableSelect = ({ value, onChange, options, placeholder, id }) => {
               />
             </div>
             <div className="max-h-60 overflow-y-auto">
+              {mostrarVazio && (
+                <div
+                  className="px-4 py-2.5 text-sm text-gray-400 italic hover:bg-gray-50 cursor-pointer"
+                  onClick={() => {
+                    onChange('');
+                    setIsOpen(false);
+                    setSearchTerm('');
+                  }}
+                >
+                  (em branco)
+                </div>
+              )}
               {filteredOptions.length === 0 ? (
                 <div className="px-3 py-3 text-sm text-gray-500 text-center">Nenhum resultado</div>
               ) : (
@@ -637,10 +651,11 @@ export default function ItemTrabalho({ propId, onClose, onSuccess }) {
            
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Supervisor</label>
-                <SearchableSelect 
+                <label className="block text-sm font-semibold text-gray-700 mb-1">Gerente</label>
+                <SearchableSelect
                   id="list-supervisor"
                   disabled={isReadOnly}
+                  permitirVazio
                   options={pessoasOptions} 
                   value={formData.supervisor} 
                   onChange={(v) => handleChange('supervisor', v)} 
@@ -651,6 +666,7 @@ export default function ItemTrabalho({ propId, onClose, onSuccess }) {
                 <SearchableSelect 
                   id="list-supervisor-tecnico"
                   disabled={isReadOnly}
+                  permitirVazio
                   options={pessoasOptions} 
                   value={formData.supervisorTecnico} 
                   onChange={(v) => handleChange('supervisorTecnico', v)} 

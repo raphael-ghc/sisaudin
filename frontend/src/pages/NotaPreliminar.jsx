@@ -2559,7 +2559,7 @@ export default function NotaPreliminar() {
                           return (
                             <>
                               {showSupTec && renderSignature(supervisorTecnicoSelecionado, 'Supervisor(a) Técnico(a)')}                              
-                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Supervisor(a) da Gerência de Auditoria Interna')}
+                              {supervisorSelecionado && renderSignature(supervisorSelecionado, 'Gerente da Auditoria Interna')}
                             </>
                           );
                         })()}

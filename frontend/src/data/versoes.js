@@ -52,6 +52,14 @@ export const VERSOES = [
         itens: [
           'Corrigido: com muitos responsáveis pelo trabalho, o texto "Tendo acompanhado a execução e supervisionado a elaboração…" podia ficar sozinho numa página e as assinaturas dos supervisores irem para a página seguinte. Agora o texto e as assinaturas ficam sempre juntos. Vale para RAI, REAI, notas, Nota Técnica e Parecer.',
           'As assinaturas da equipe e as dos supervisores ficam na mesma página sempre que cabem (até 8 auditores e 2 supervisores). Quando não cabem, a equipe fica numa página e o texto de aprovação, com as assinaturas dos supervisores, na seguinte.',
+          'O Supervisor Técnico assina ao lado do Gerente, abaixo do texto de aprovação, e não mais junto com a equipe. Se o Gerente e o Supervisor Técnico forem a mesma pessoa, ela assina uma vez, como Gerente.',
+        ],
+      },
+      {
+        titulo: 'Item de Trabalho',
+        itens: [
+          'Na tela do item, o campo "Supervisor" passou a se chamar "Gerente".',
+          'Os campos Gerente e Supervisor Técnico têm a opção "(em branco)", para deixá-los vazios.',
         ],
       },
     ],
