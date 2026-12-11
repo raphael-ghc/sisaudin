@@ -306,6 +306,12 @@ body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
   html body .documento.documento .page:not(.capa-page) {
     min-height: 0 !important;
   }
+  /* Na tela as páginas são flex (coluna). RAI-P e NA-P já as passavam a block na impressão;
+     RAI-F e NA-F não, e o Chromium, que pagina mal dentro de flex, deixava páginas em branco
+     (antes do Plano de Ação, entre constatações, depois do sumário). Vale para todas as telas. */
+  html body .documento.documento .page {
+    display: block !important;
+  }
   /* A moldura da nota introdutória (versões finais) continua ocupando a folha. */
   html body .documento.documento #page-nota > div {
     min-height: 236mm;

@@ -23,6 +23,7 @@ No primeiro acesso depois da atualização, apertem Ctrl+F5. Isso carrega a vers
 - No PDF, o Plano de Ação (Anexo A do RAI, do REAI, da Nota Preliminar e da Nota Final) e a Matriz de Planejamento saem em folha deitada (paisagem), com o logotipo centralizado.
 - No Plano de Ação do RAI Final e da Nota Final, a constatação aparece como "CONSTATAÇÃO 01: título", igual ao resto do documento (antes aparecia "CONSTATAÇÃO 4.1").
 - Na troca de página, o título da constatação não fica mais sozinho no fim da página, separado das recomendações.
+- Corrigido: o PDF do RAI Final, do REAI Final e da Nota Final podia sair com páginas em branco, principalmente entre as assinaturas e o Plano de Ação. Basta gerar o PDF de novo.
 
 
 3. ASSINATURAS NO PDF

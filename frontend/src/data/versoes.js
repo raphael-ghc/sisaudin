@@ -44,6 +44,7 @@ export const VERSOES = [
           'Corrigido: no PDF gerado no servidor, o Plano de Ação (RAI, REAI, Nota Preliminar e Nota Final) e a Matriz de Planejamento saíam em folha em pé. Agora saem em folha deitada (paisagem), com o logotipo centralizado.',
           'No Plano de Ação do RAI Final e da Nota Final, a constatação aparece como "CONSTATAÇÃO 01: título", igual ao resto do documento (antes aparecia "CONSTATAÇÃO 4.1").',
           'Na quebra de página, o título da constatação do Plano de Ação não fica mais sozinho no fim da página, separado das recomendações.',
+          'Corrigido: o PDF do RAI Final, do REAI Final e da Nota Final podia sair com páginas em branco, principalmente entre as assinaturas e o Plano de Ação.',
         ],
       },
       {
