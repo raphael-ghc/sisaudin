@@ -22,6 +22,31 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2.0.4',
+    data: '14/12/2026',
+    tipo: 'correcao',
+    titulo: 'Salvamento da Nota de Auditoria e espaço para a assinatura do gov.br',
+    resumo: 'A Nota de Auditoria Preliminar volta a salvar constatações e recomendações; erros de salvamento passam a aparecer; o PDF reserva espaço para a assinatura digital do gov.br.',
+    grupos: [
+      {
+        titulo: 'Salvamento da Nota de Auditoria e dos relatórios',
+        itens: [
+          'Corrigido: a Nota de Auditoria Preliminar não salvava constatações com recomendação. Como o documento é salvo de uma vez, o erro desfazia também as demais alterações.',
+          'Quando o salvamento (automático ou pelo botão) falha, aparece "Erro ao salvar" em vermelho e um aviso na tela. Antes continuava aparecendo "Auto-salvamento ativo". Vale para RAI, REAI e Notas de Auditoria, preliminares e finais.',
+          'Corrigido: uma recomendação arrastada para outra constatação sumia ao salvar. Agora ela continua na constatação de destino, com o mesmo conteúdo.',
+          'Constatações e recomendações novas não são mais apagadas e gravadas de novo a cada salvamento automático.',
+        ],
+      },
+      {
+        titulo: 'Assinaturas no PDF',
+        itens: [
+          'Acima de cada assinatura há espaço para a assinatura digital do gov.br (cerca de 6 × 2,5 cm), sem cobrir o texto de cima nem a assinatura anterior.',
+          'As assinaturas continuam na mesma página sempre que cabem (até 8 auditores e 2 supervisores).',
+        ],
+      },
+    ],
+  },
+  {
     versao: '2026.11.2.0.3',
     data: '10/12/2026',
     tipo: 'correcao',
