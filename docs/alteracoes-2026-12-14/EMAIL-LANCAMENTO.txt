@@ -1,0 +1,41 @@
+Assunto: Sisaudin atualizado: versão 2026.11.2.0.4 (salvamento da Nota de Auditoria e assinatura do gov.br no PDF)
+
+Prezados(as),
+
+O Sisaudin recebeu a atualização 2026.11.2.0.4, implantada em [data]. Ela corrige o salvamento da Nota de Auditoria e prepara o PDF dos documentos para a assinatura digital do gov.br.
+
+ANTES DE COMEÇAR
+
+No primeiro acesso depois da atualização, apertem Ctrl+F5. Isso carrega a versão nova das telas.
+
+
+1. SALVAMENTO DA NOTA DE AUDITORIA E DOS RELATÓRIOS
+
+- A Nota de Auditoria Preliminar não salvava constatações com recomendação. Como o documento é salvo de uma vez, o erro desfazia também as demais alterações feitas desde o último salvamento. Está corrigido.
+- Quem editou uma Nota de Auditoria Preliminar nos últimos dias deve abri-la e conferir se as constatações, recomendações e demais textos estão completos.
+- Quando o salvamento (automático ou pelo botão Salvar) falha, agora aparece "Erro ao salvar" em vermelho e um aviso na tela. Antes continuava aparecendo "Auto-salvamento ativo", como se estivesse tudo certo. Se o aviso aparecer, não fechem a página: tentem salvar de novo e, se persistir, registrem o problema.
+- Ao arrastar uma recomendação para outra constatação, ela sumia ao salvar. Agora ela fica na constatação de destino, com o mesmo conteúdo.
+- Os três últimos pontos valem para RAI, REAI e Notas de Auditoria, preliminares e finais.
+
+
+2. ASSINATURA DIGITAL DO GOV.BR NO PDF
+
+- Acima de cada assinatura há agora espaço para o carimbo da assinatura digital do gov.br (cerca de 6 × 2,5 cm). O carimbo não cobre mais o texto "Responsáveis por este trabalho de Auditoria" nem a assinatura de cima.
+- As assinaturas continuam na mesma página sempre que cabem (até 8 auditores e 2 supervisores).
+- Para os documentos que ainda serão assinados, basta gerar o PDF de novo.
+
+
+O detalhe de cada mudança está no menu Sisaudin > Versões do Sisaudin.
+
+
+PEDIDOS DE MELHORIA E RELATOS DE ERRO
+
+Pedidos de melhoria e relatos de erro devem ser registrados pelo menu Sisaudin > Solicitar Mudanças. Para facilitar a análise, informem:
+- a hora em que aconteceu;
+- o documento (tipo, número e item de trabalho);
+- a mensagem que apareceu, de preferência com um print da tela.
+
+Atenciosamente,
+
+[Nome]
+[Setor / contato]

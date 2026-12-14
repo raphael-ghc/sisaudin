@@ -1,0 +1,13 @@
+*Sisaudin atualizado — versão 2026.11.2.0.4* ✅
+
+Pessoal, no primeiro acesso apertem *Ctrl+F5* para carregar as telas novas.
+
+📝 *Nota de Auditoria* — a Nota Preliminar não salvava constatações com recomendação (e o erro desfazia o resto do que tinha sido alterado). Corrigido. Se alguma Nota ficou incompleta, confiram e completem.
+
+⚠️ *Erro ao salvar* — quando o salvamento falha, agora aparece "Erro ao salvar" em vermelho e um aviso. Antes continuava aparecendo "Auto-salvamento ativo", como se estivesse tudo certo. Vale para RAI, REAI e Notas.
+
+↔️ *Recomendação arrastada* — ao arrastar uma recomendação para outra constatação, ela sumia ao salvar. Corrigido: agora ela fica na constatação de destino.
+
+✍️ *Assinatura do gov.br* — o PDF reserva espaço acima de cada assinatura para o carimbo da assinatura digital do gov.br, sem cobrir o texto de cima. As assinaturas continuam na mesma página sempre que cabem.
+
+Detalhes em *Sisaudin > Versões do Sisaudin*. Erros e pedidos em *Sisaudin > Solicitar Mudanças*. 🙏
