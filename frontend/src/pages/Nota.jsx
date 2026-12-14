@@ -624,11 +624,11 @@ export default function Nota() {
     const cartaoMatch = typeof pessoaStr === 'string' ? pessoaStr.match(/Cartão:\s*([^)]+)/) : null;
     const cartao = cartaoMatch ? cartaoMatch[1] : (pessoaStr.cartaoPonto || '-');
     return (
-      <div className="assinatura" style={{ display: 'inline-block', verticalAlign: 'top', width: '280px', textAlign: 'center', margin: '50px 15px 0', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
+      <div className="assinatura" style={{ display: 'inline-block', verticalAlign: 'top', width: '280px', textAlign: 'center', margin: '95px 15px 0', breakInside: 'avoid', pageBreakInside: 'avoid' }}>
         <div style={{ borderTop: '1px solid #000', margin: '0 auto 5px auto', width: '240px' }}></div>
-        <div style={{ fontWeight: 'bold', fontSize: '10pt', color: '#000' }}>{nome}</div>
-        <div style={{ fontSize: '9pt', color: '#000', marginTop: '2px' }}>{cargo}</div>
-        <div style={{ fontSize: '9pt', color: '#000', marginTop: '2px' }}>Cartão Ponto: {cartao}</div>
+        <div style={{ fontWeight: 'bold', fontSize: '10pt', color: '#000', lineHeight: 1.2 }}>{nome}</div>
+        <div style={{ fontSize: '9pt', color: '#000', lineHeight: 1.2 }}>{cargo}</div>
+        <div style={{ fontSize: '9pt', color: '#000', lineHeight: 1.2 }}>Cartão Ponto: {cartao}</div>
       </div>
     );
   };
@@ -1866,7 +1866,7 @@ export default function Nota() {
                     </div>
                 </div>
 
-                <div style={{ marginTop: '40px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
+                <div style={{ marginTop: '20px', pageBreakInside: 'avoid', fontFamily: '"Times New Roman", Times, serif' }}>
                     <p style={{ fontSize: '11pt', marginBottom: '50px', textAlign: 'justify', color: '#000', breakAfter: 'avoid', pageBreakAfter: 'avoid' }}>
                       Tendo acompanhado a execução e supervisionado a elaboração desta Nota de Auditoria, aprovo o presente documento.
                     </p>
