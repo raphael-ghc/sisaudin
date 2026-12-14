@@ -9,6 +9,7 @@ import Status from '../components/Status';
 import { Shield, PanelLeft, Columns, PanelRight, ExternalLink, FileText, ChevronDown, ChevronUp, Printer, Calendar, Info, AlertTriangle, X, Trash2, Edit3, Loader2, CheckCircle2, Clock, ArrowLeft, Save } from 'lucide-react';
 import { useEditorAutoSave } from '../hooks/useEditorAutoSave';
 import { toast } from 'react-toastify';
+import { idParaEnvio, comoItemNovo, guardarIdsSalvos, mensagemErroSalvar } from '../utils/idsDocumento';
 import { getAllItensTrabalho, getItemTrabalhoById } from '../api/itemTrabalhoApi';
 import { getAllGeneric } from '../api/genericApi';
 import { getAllGerencias } from '../api/gerenciaApi';
@@ -431,6 +432,14 @@ export default function RelatorioPreliminar() {
   const [relatorioId, setRelatorioId] = useState(id || location.state?.relatorioId || null);
   const [saving, setSaving] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState('idle');
+  const [erroSalvamento, setErroSalvamento] = useState('');
+  // Falha ao salvar (automático ou manual) aparece para o usuário; antes o aviso voltava a "Auto-salvamento ativo" (10/12).
+  const falhaAoSalvar = (e) => {
+    const msg = mensagemErroSalvar(e);
+    setErroSalvamento(msg);
+    setAutoSaveStatus('error');
+    toast.error(`Não foi possível salvar: ${msg}`, { toastId: 'erro-salvamento' });
+  };
   const [lastSavedTime, setLastSavedTime] = useState(null);
   const [selectedItemTrabalhoId, setSelectedItemTrabalhoId] = useState(itemTrabalhoIdParam ? Number(itemTrabalhoIdParam) : '');
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -931,9 +940,9 @@ export default function RelatorioPreliminar() {
       if (!(await validateNumero(dataToSave.numero, dataToSave.ano, id, itemTrabId))) return;
           try {
               if (onStart) onStart();
-              await updateRelatorioById(id, dataToSave, itemTrabId);
+              const salvo = await updateRelatorioById(id, dataToSave, itemTrabId);
               console.log('Autosaved', dataToSave);
-              if (onSuccess) onSuccess();
+              if (onSuccess) onSuccess(salvo);
           } catch (e) {
               console.error('Falha no auto-save', e);
               if (onError) onError(e);
@@ -964,12 +973,12 @@ export default function RelatorioPreliminar() {
              numero: numero || null,
              gerenciasDestinatarias: gerenciasDestinatarias.map(g => ({ id: g.id, nome: g.nome })),
              preliminares: preliminares.map(p => ({
-                 id: typeof p.id === 'string' || (p.id && p.id > 1000000000000) ? null : p.id,
+                 id: idParaEnvio(p),
                  titulo: p.titulo,
                  content: p.content
              })),
              constatacoes: constatacoes.map(c => ({
-                 id: typeof c.id === 'string' || (c.id && c.id > 1000000000000) ? null : c.id,
+                 id: idParaEnvio(c),
                  titulo: c.titulo,
                  content: c.content,
                  resumoFato: c.resumoFato || '',
@@ -977,7 +986,7 @@ export default function RelatorioPreliminar() {
                  resumoCausa: c.resumoCausa || '',
                  resumoImpacto: c.resumoImpacto || '',
                  recomendacoes: c.recomendacoes ? c.recomendacoes.map(r => ({
-                     id: typeof r.id === 'string' || (r.id && r.id > 1000000000000) ? null : r.id,
+                     id: idParaEnvio(r),
                      content: r.content,
                      dataLimite: r.dataLimite,
                      nivelRisco: r.nivelRisco,
@@ -994,7 +1003,7 @@ export default function RelatorioPreliminar() {
                  })) : []
              })),
              anexosFinais: anexosFinais.map((a, idx) => ({
-                 id: typeof a.id === 'string' || (a.id && a.id > 1000000000000) ? null : a.id,
+                 id: idParaEnvio(a),
                  titulo: a.titulo || '',
                  tipo: a.tipo || 'texto',
                  orientacao: a.orientacao || 'retrato',
@@ -1003,11 +1012,16 @@ export default function RelatorioPreliminar() {
              }))
          }, relatorioId, selectedItemTrabalhoId,
          () => setAutoSaveStatus('saving'),
-         () => {
+         (salvo) => {
              setAutoSaveStatus('saved');
              setLastSavedTime(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+             guardarIdsSalvos(salvo, {
+                 preliminares: { enviada: preliminares, set: setPreliminares },
+                 constatacoes: { enviada: constatacoes, set: setConstatacoes, filhas: ['recomendacoes'] },
+                 anexosFinais: { enviada: anexosFinais, set: setAnexosFinais },
+             });
          },
-         () => setAutoSaveStatus('idle')
+         falhaAoSalvar
          );
      }
   }, [introducao, consideracoes, planejamento, preliminaresTextoInicial, constatacoesTextoInicial, selectedItemTrabalhoId, relatorioId, debouncedSave, dataInicial, dataFinal, ano, numero, preliminares, constatacoes, anexosFinais, gerenciasDestinatarias, isLoading, isReadOnly]);
@@ -1041,7 +1055,7 @@ export default function RelatorioPreliminar() {
     setSaving(true);
       setAutoSaveStatus('saving');
       try {
-          await updateRelatorioById(relatorioId, {
+          const salvo = await updateRelatorioById(relatorioId, {
               introducao,
               consideracoes,
               planObjetivo: planejamento.objetivo,
@@ -1060,12 +1074,12 @@ export default function RelatorioPreliminar() {
               numero: numero || null,
               gerenciasDestinatarias: gerenciasDestinatarias.map(g => ({ id: g.id, nome: g.nome })),
               preliminares: preliminares.map(p => ({
-                  id: typeof p.id === 'string' || (p.id && p.id > 1000000000000) ? null : p.id,
+                  id: idParaEnvio(p),
                   titulo: p.titulo,
                   content: p.content
               })),
               constatacoes: constatacoes.map(c => ({
-                  id: typeof c.id === 'string' || (c.id && c.id > 1000000000000) ? null : c.id,
+                  id: idParaEnvio(c),
                   titulo: c.titulo,
                   content: c.content,
                   resumoFato: c.resumoFato || '',
@@ -1073,7 +1087,7 @@ export default function RelatorioPreliminar() {
                   resumoCausa: c.resumoCausa || '',
                   resumoImpacto: c.resumoImpacto || '',
                   recomendacoes: c.recomendacoes ? c.recomendacoes.map(r => ({
-                      id: typeof r.id === 'string' || (r.id && r.id > 1000000000000) ? null : r.id,
+                      id: idParaEnvio(r),
                       content: r.content,
                       dataLimite: r.dataLimite,
                       nivelRisco: r.nivelRisco,
@@ -1090,7 +1104,7 @@ export default function RelatorioPreliminar() {
                   })) : []
               })),
               anexosFinais: anexosFinais.map((a, idx) => ({
-                  id: typeof a.id === 'string' || (a.id && a.id > 1000000000000) ? null : a.id,
+                  id: idParaEnvio(a),
                   titulo: a.titulo || '',
                   tipo: a.tipo || 'texto',
                   orientacao: a.orientacao || 'retrato',
@@ -1100,11 +1114,15 @@ export default function RelatorioPreliminar() {
           }, selectedItemTrabalhoId);
           setAutoSaveStatus('saved');
           setLastSavedTime(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+          guardarIdsSalvos(salvo, {
+              preliminares: { enviada: preliminares, set: setPreliminares },
+              constatacoes: { enviada: constatacoes, set: setConstatacoes, filhas: ['recomendacoes'] },
+              anexosFinais: { enviada: anexosFinais, set: setAnexosFinais },
+          });
           toast.success('Relatório de Auditoria salvo com sucesso!');
       } catch (error) {
           console.error("Erro ao salvar relatório manualmente:", error);
-          toast.error("Erro ao salvar Relatório de Auditoria.");
-          setAutoSaveStatus('idle');
+          falhaAoSalvar(error);
       } finally {
           setSaving(false);
       }
@@ -1237,8 +1255,10 @@ export default function RelatorioPreliminar() {
       } else {
         newConstatacoes[sourceConstatacaoIndex].recomendacoes.splice(sourceIndex, 1);
         const novasRecomendacoesDestino = newConstatacoes[targetConstatacaoIndex].recomendacoes ? [...newConstatacoes[targetConstatacaoIndex].recomendacoes] : [];
-        if (targetIndex === -1) novasRecomendacoesDestino.push(draggedItem);
-        else novasRecomendacoesDestino.splice(targetIndex, 0, draggedItem);
+        // Em outra constatação a recomendação vai como item novo (o backend grava uma cópia; ver MesclaItensDocumento, 10/12).
+        const movida = comoItemNovo(draggedItem);
+        if (targetIndex === -1) novasRecomendacoesDestino.push(movida);
+        else novasRecomendacoesDestino.splice(targetIndex, 0, movida);
         newConstatacoes[targetConstatacaoIndex].recomendacoes = novasRecomendacoesDestino;
       }
       setConstatacoes(newConstatacoes);
@@ -1284,7 +1304,7 @@ export default function RelatorioPreliminar() {
 
       // Vai para a outra tabela como item novo: o id antigo é da outra tabela e, enviado, gravava
       // por cima do item de outro documento que tem esse id (correção de 24/11).
-      let newItem = { ...draggedItem, id: Date.now() };
+      let newItem = comoItemNovo(draggedItem);
       if (targetType === 'preliminar') delete newItem.recomendacoes;
       if (targetType === 'constatacao' && !newItem.recomendacoes) {
         newItem.recomendacoes = [];
@@ -1512,6 +1532,7 @@ export default function RelatorioPreliminar() {
             {autoSaveStatus === 'saving' && <div className="flex items-center text-blue-600 gap-1" title="Salvando alterações automaticamente"><Loader2 size={15} className="animate-spin" /><span className="text-xs font-medium">Salvando...</span></div>}
             {autoSaveStatus === 'saved' && <div className="flex items-center text-emerald-600 gap-1" title="Todas as alterações foram salvas"><CheckCircle2 size={15} /><span className="text-xs font-medium">Salvo às {lastSavedTime}</span></div>}
             {autoSaveStatus === 'idle' && <div className="flex items-center text-gray-500 gap-1" title="Salvo automaticamente após 3 segundos de inatividade"><Clock size={15} /><span className="text-xs font-medium">Auto-salvamento ativo</span></div>}
+            {autoSaveStatus === 'error' && <div className="flex items-center text-red-600 gap-1" title={`Não foi possível salvar: ${erroSalvamento}`}><AlertTriangle size={15} /><span className="text-xs font-medium">Erro ao salvar</span></div>}
           </div>
 
           {/*{!isReadOnly && (

@@ -13,8 +13,10 @@ import java.util.function.Function;
  * Regras (correção de 24/11, docs/alteracoes-2026-11-24/CORRECAO-ARRASTO-ORDEM-NAF.md):
  * - Um id só atualiza o item que já está nesta lista. Id que não está nela (item arrastado da outra
  *   tabela, ou de outro documento) vira item novo: nunca se grava por cima de linha de outro documento.
- * - Exceção: {@code buscarMovido} acha o item no mesmo documento, em outra lista do mesmo tipo
- *   (recomendação levada para outra constatação). Esse item é movido e mantém o id.
+ * - Exceção: {@code buscarMovido} acha o item no mesmo documento, em outra lista do mesmo tipo, e o move
+ *   mantendo o id. Não use com lista {@code orphanRemoval = true}: o Hibernate apaga o item tirado da lista
+ *   de origem mesmo que ele tenha entrado em outra (a recomendação levada para outra constatação sumia;
+ *   10/12/2026). Por isso nenhum serviço usa mais: a recomendação levada vira item novo, com o mesmo conteúdo.
  * - A ordem é a posição na lista recebida.
  * - Itens gravados que não vieram na lista são removidos (como antes).
  */

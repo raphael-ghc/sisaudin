@@ -164,12 +164,6 @@ public class NotaPreliminarService {
                 NotaPreliminarInformacao::setOrdem);
 
         if (dto.getConstatacoes() != null) {
-            Map<Long, NotaPreliminarRecomendacao> recomendacoesDoDocumento = new HashMap<>();
-            for (NotaPreliminarConstatacao c : nota.getConstatacoes()) {
-                for (NotaPreliminarRecomendacao r : c.getRecomendacoes()) {
-                    if (r.getId() != null) recomendacoesDoDocumento.put(r.getId(), r);
-                }
-            }
             MesclaItensDocumento.mesclar(nota.getConstatacoes(), dto.getConstatacoes(),
                     NotaPreliminarConstatacao::getId, c -> c.setId(null), null,
                     (destino, origem) -> {
@@ -179,11 +173,11 @@ public class NotaPreliminarService {
                         destino.setResumoCriterio(origem.getResumoCriterio());
                         destino.setResumoCausa(origem.getResumoCausa());
                         destino.setResumoImpacto(origem.getResumoImpacto());
-                        mesclarRecomendacoes(destino, origem.getRecomendacoes(), recomendacoesDoDocumento);
+                        mesclarRecomendacoes(destino, origem.getRecomendacoes());
                     },
                     c -> {
                         c.setNotaPreliminar(nota);
-                        mesclarRecomendacoes(c, c.getRecomendacoes(), recomendacoesDoDocumento);
+                        mesclarRecomendacoes(c, c.getRecomendacoes());
                     },
                     NotaPreliminarConstatacao::setOrdem);
         }
@@ -214,14 +208,14 @@ public class NotaPreliminarService {
     }
 
     /**
-     * Recomendação com id de outra constatação do mesmo documento é movida (mantém o id);
-     * id de fora do documento vira recomendação nova.
+     * Recomendação com id que não é desta constatação (levada de outra, ou de fora do documento) vira
+     * recomendação nova com o mesmo conteúdo; a antiga sai com a lista da constatação de origem.
+     * Não mover a entidade: com orphanRemoval o Hibernate a apagava e a recomendação sumia (10/12/2026).
      */
     private void mesclarRecomendacoes(NotaPreliminarConstatacao constatacao,
-                                      List<NotaPreliminarRecomendacao> recebidas,
-                                      Map<Long, NotaPreliminarRecomendacao> recomendacoesDoDocumento) {
+                                      List<NotaPreliminarRecomendacao> recebidas) {
         MesclaItensDocumento.mesclar(constatacao.getRecomendacoes(), recebidas,
-                NotaPreliminarRecomendacao::getId, r -> r.setId(null), recomendacoesDoDocumento::get,
+                NotaPreliminarRecomendacao::getId, r -> r.setId(null), null,
                 (destino, origem) -> {
                     destino.setContent(origem.getContent());
                     destino.setDataLimite(origem.getDataLimite());
@@ -237,12 +231,7 @@ public class NotaPreliminarService {
                     destino.setValorBrutoBeneficio(origem.getValorBrutoBeneficio());
                     destino.setValorLiquidoBeneficio(origem.getValorLiquidoBeneficio());
                 },
-                r -> {
-                    if (r.getConstatacao() != null) {
-                        MesclaItensDocumento.tirarDoPaiAnterior(r.getConstatacao().getRecomendacoes(), r, constatacao.getRecomendacoes());
-                    }
-                    r.setConstatacao(constatacao);
-                },
+                r -> r.setConstatacao(constatacao),
                 NotaPreliminarRecomendacao::setOrdem);
     }
 }

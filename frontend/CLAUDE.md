@@ -15,7 +15,9 @@ React 19 + Vite, Tailwind, Axios. Telas em `src/pages`, chamadas de API em `src/
 - Campo novo: no envio da tela, além da entidade e da cópia no serviço do backend. No Planejamento, o `sanitizePayload` monta o envio (campo ausente vira nulo).
 - Após criar, a tela troca a URL para `{basePath}/{id}`. O `basePath` é a rota de edição da própria tela (a mesma `rotaEditar` do `FluxoDocumentoService`); não calcule por `location.pathname`.
 - A exclusão pela lista de itens (`ItemTrabalhoList`) escolhe a rota pelo campo `tipo` do documento.
-- RAI-P, RAI-F, NA-P e NA-F mandam sempre as listas completas; no arrasto entre informação e constatação, o item vai com id provisório.
+- RAI-P, RAI-F, NA-P e NA-F mandam sempre as listas completas; no arrasto entre informação e constatação, e da recomendação para outra constatação, o item vai como novo (`comoItemNovo`).
+- Ids dos itens (10/12, `src/utils/idsDocumento.js`): item novo tem id provisório (`Date.now()`), que é a chave do React e não muda. Depois de salvar, `guardarIdsSalvos` põe o id gravado em `serverId` (lido pela posição na resposta); o envio usa `idParaEnvio`. Sem isso, cada salvamento automático apagava e recriava os itens novos. Lista nova de itens nessas telas precisa entrar nos dois.
+- Falha ao salvar (automático ou manual) mostra "Erro ao salvar" e um aviso (`falhaAoSalvar`); não volte o status para `idle` no erro.
 - Planejamento: o front envia gerências, técnicas e riscos como `[{id}]`.
 - Reunião e Visita Técnica: `/reuniao` e `/visita` (`pages/Reuniao.jsx`, `pages/Visita.jsx`), sobre `components/RegistroSimples.jsx`.
 
