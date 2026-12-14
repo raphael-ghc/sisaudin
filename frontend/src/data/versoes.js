@@ -22,6 +22,23 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 
 export const VERSOES = [
   {
+    versao: '2026.11.2.0.5',
+    data: '14/12/2026',
+    tipo: 'correcao',
+    titulo: 'PDF nos anexos adicionais',
+    resumo: 'Arquivos PDF enviados nos anexos adicionais passam a abrir no Visualizar e a aparecer, página por página, na prévia e no PDF do documento.',
+    grupos: [
+      {
+        titulo: 'Anexos adicionais (RAI, REAI, Notas de Auditoria, Nota Técnica e Parecer)',
+        itens: [
+          'Corrigido: o botão Visualizar dos arquivos não mostrava o conteúdo do PDF (a janela ficava em branco). Vale também para os papéis de trabalho.',
+          'O PDF enviado num anexo adicional aparece na prévia e no "Gerar PDF no Servidor" página por página, com o título do anexo junto da primeira. Antes aparecia só o nome do arquivo.',
+          'Word, Excel e outros formatos continuam só listados pelo nome e formato.',
+        ],
+      },
+    ],
+  },
+  {
     versao: '2026.11.2.0.4',
     data: '14/12/2026',
     tipo: 'correcao',

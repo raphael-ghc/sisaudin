@@ -26,6 +26,8 @@ import { useAppContext } from '../contexts/AppContext';
 import { gerarPdfServidor, obterPdfServidor, RODAPE_PRELIMINAR } from '../utils/documentoPdf';
 import PreviaDestino, { usePreviaEmJanela, BotaoJanela } from '../components/JanelaDocumento';
 import ListaArquivosAnexo from '../components/ListaArquivosAnexo';
+import PaginasPdfAnexo from '../components/PaginasPdfAnexo';
+import { ehArquivoPdf } from '../utils/arquivoPdf';
 
 
 const SectionPageNumbers = ({ startPage, pageCount, isLandscape = false }) => {
@@ -2699,14 +2701,15 @@ export default function NotaPreliminar() {
                         <ListaArquivosAnexo arquivos={allFiles} />
                       </>
                     ) : (
-                      <div className="flex flex-col items-center justify-center py-4" style={{ flex: 1, width: '100%' }}>
+                      // sem flex (14/12): o PDF anexado ocupa várias páginas, e o Chromium pagina mal dentro de flex
+                      <div className="py-4" style={{ width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (
                           allFiles.map((arq, idx) => (
-                            <div key={idx} className="mb-4 w-full flex justify-center" style={{ flex: 1, alignItems: 'center' }}>
+                            <div key={idx} className="mb-4 w-full" style={{ textAlign: 'center' }}>
                               {arq.type && arq.type.startsWith('image/') ? (
                                 <img src={arq.url || (arq.file ? URL.createObjectURL(arq.file) : '')} alt={arq.name} style={{ maxWidth: '100%', maxHeight: '220mm', objectFit: 'contain' }} />
-                              ) : arq.type === 'application/pdf' ? (
-                                <div className="p-4 border border-gray-300 rounded-lg w-full bg-gray-50 text-left"><p className="font-bold text-gray-700">📄 {arq.name}</p><p className="text-sm text-gray-500">Arquivo PDF anexado em separado ao documento.</p></div>
+                              ) : ehArquivoPdf(arq) ? (
+                                <PaginasPdfAnexo arquivo={arq} />
                               ) : (
                                 <div className="p-10 border-2 border-dashed border-gray-300 rounded-xl text-center bg-gray-50 w-full">
                                   <p className="text-lg font-bold text-gray-600">📄 {arq.name}</p>

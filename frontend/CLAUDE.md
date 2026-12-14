@@ -43,6 +43,7 @@ React 19 + Vite, Tailwind, Axios. Telas em `src/pages`, chamadas de API em `src/
 - O nome do documento (`anexo_documento.documento`) usado na busca tem de ser o mesmo da gravação. Não conte com a collation ignorar acentos.
 - As chaves de seção são posicionais (`4.1 - Constatação`, `Recomendação 4.1.1`, `Anexo B`) e compartilhadas entre preliminar e final; os rótulos mostrados ("Constatação 01") são separados. Não renomeie as chaves. Na Nota Técnica e no Parecer o primeiro anexo adicional usa a chave "Anexo B" (letra mostrada A); no Parecer, `'Anexo B'`… e `'5. CONSIDERAÇÕES FINAIS'` ligam arquivos já enviados.
 - Anexos adicionais de texto também aceitam arquivos; a prévia os lista com `ListaArquivosAnexo` nas seis telas com anexos adicionais.
+- PDF em anexo adicional (14/12, substitui o "só listado" de 19/11): o backend converte cada página em JPEG (`GET /api/anexos/{id}/paginas` e `/paginas/{n}`, cache em `uploads/paginas-pdf/{id}`) e a prévia mostra as imagens com `PaginasPdfAnexo`; o PDF do servidor as recebe embutidas, como as outras imagens. O bloco do tipo "arquivo" na prévia não usa flex (o Chromium pagina mal dentro de flex). No "Visualizar" do `FileAttachmentManager`, o PDF abre por `blob:`: o download vem como `attachment` e com `X-Frame-Options: DENY`, então o `iframe` com o endereço direto fica vazio.
 - Os anexos usam `fetch` sem token (importante para o plano de segurança).
 
 ## Página de versões

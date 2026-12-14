@@ -2,8 +2,10 @@
 // Usada no anexo do tipo "texto", que também aceita arquivos pelo botão "Anexos (N)": antes, a prévia
 // mostrava só o texto e os arquivos enviados nunca apareciam (PDF-16/PDF-18 da homologação).
 // Mesmo padrão do anexo do tipo arquivo (decisão de 19/11): PDF, Word, Excel etc. só listados
-// (nome e formato); imagens inteiras.
+// (nome e formato); imagens inteiras. PDF: páginas como imagens (14/12/2026, PaginasPdfAnexo).
 import React from 'react';
+import PaginasPdfAnexo from './PaginasPdfAnexo';
+import { ehArquivoPdf } from '../utils/arquivoPdf';
 
 const formatoDoArquivo = (arq) => {
   const ext = (arq.name || '').split('.').pop();
@@ -24,6 +26,8 @@ export default function ListaArquivosAnexo({ arquivos = [] }) {
                 style={{ maxWidth: '100%', maxHeight: '220mm', objectFit: 'contain' }}
               />
             </div>
+          ) : ehArquivoPdf(arq) ? (
+            <PaginasPdfAnexo arquivo={arq} />
           ) : (
             <div className="p-3 border border-gray-300 rounded-lg w-full bg-gray-50 text-left">
               {/* sem o ícone 📄: a fonte do PDF do servidor não tem o símbolo e deixava um espaço vazio */}

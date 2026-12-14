@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Paperclip, UploadCloud, X, File as FileIcon, FileText, Image as ImageIcon, Download, Search, AlertCircle, Eye, Calendar, FileArchive, ChevronDown, ChevronUp } from 'lucide-react';
 import { API_URL } from '../api/config';
+import { ehArquivoPdf } from '../utils/arquivoPdf';
 
 // rotulo: nos campos dos documentos os arquivos são papéis de trabalho (não saem no documento);
 // só os anexos do plano de ação e os anexos adicionais do fim do documento usam "Anexos".
@@ -10,7 +11,33 @@ export default function FileAttachmentManager({ files = [], onUpload, onDelete, 
   const [filterDate, setFilterDate] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [previewFile, setPreviewFile] = useState(null);
+  // PDF no "Visualizar" (14/12/2026): o download do servidor vem como "attachment" e o Spring Security
+  // manda X-Frame-Options: DENY, então o <iframe> com o endereço direto ficava vazio. Baixa o arquivo
+  // e mostra por um endereço blob: local, com o tipo application/pdf.
+  const [pdfPreview, setPdfPreview] = useState({ arquivo: null, url: null, erro: false });
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!previewFile || !ehArquivoPdf(previewFile)) return undefined;
+    let ativo = true;
+    let urlCriada = null;
+    fetch(previewFile.url)
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
+      .then((b) => {
+        if (!ativo) return;
+        urlCriada = URL.createObjectURL(new Blob([b], { type: 'application/pdf' }));
+        setPdfPreview({ arquivo: previewFile, url: urlCriada, erro: false });
+      })
+      .catch((e) => {
+        console.error('Não foi possível abrir o PDF', e);
+        if (ativo) setPdfPreview({ arquivo: previewFile, url: null, erro: true });
+      });
+    return () => {
+      ativo = false;
+      if (urlCriada) URL.revokeObjectURL(urlCriada);
+    };
+  }, [previewFile]);
+  const pdfAtual = pdfPreview.arquivo === previewFile ? pdfPreview : { url: null, erro: false };
 
   useEffect(() => {
     if (globalCollapseAction) {
@@ -218,8 +245,12 @@ export default function FileAttachmentManager({ files = [], onUpload, onDelete, 
             <div className="flex-1 bg-gray-100 p-6 overflow-auto flex items-center justify-center">
               {previewFile.type.startsWith('image/') ? (
                 <img src={previewFile.url} alt={previewFile.name} className="max-w-full max-h-[70vh] object-contain shadow-sm border border-gray-200 bg-white" />
-              ) : previewFile.type === 'application/pdf' ? (
-                <iframe src={previewFile.url} className="w-full h-[70vh] bg-white border border-gray-200 shadow-sm" title={previewFile.name} />
+              ) : ehArquivoPdf(previewFile) ? (
+                pdfAtual.url ? (
+                  <iframe src={pdfAtual.url} className="w-full h-[70vh] bg-white border border-gray-200 shadow-sm" title={previewFile.name} />
+                ) : (
+                  <p className="text-sm text-gray-600">{pdfAtual.erro ? 'Não foi possível abrir o PDF. Use "Baixar".' : 'Carregando PDF...'}</p>
+                )
               ) : (
                 <div className="text-center bg-white p-8 rounded-lg shadow-sm max-w-sm border border-gray-200">
                   <AlertCircle size={48} className="mx-auto text-amber-500 mb-4" />
