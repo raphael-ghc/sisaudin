@@ -63,15 +63,22 @@ Repositório: hoje está numa conta pessoal (`raphael-ghc/sisaudin`). Vale pass�
 
 Trunk-based com ramos curtos serve bem a uma equipe pequena. Git Flow (`develop`, `release/*`) dobraria o trabalho sem ganho aqui.
 
+**Prática atual (dez/2026):** por enquanto só há correções, e elas usam ramos `patch-<assunto>` (ex.: `patch-nota-auditoria-constatacoes`, `patch-anexos-pdf`) no lugar de `fix/<assunto>`. O ramo sai de `main` e só volta depois de aprovado na homologação; o merge é feito pelo responsável (os hooks bloqueiam merge, tag e push no `main` pelo Claude). A automação do processo de desenvolvimento (agentes, skills, hooks) fica em `processo-desenvolvimento`. O prefixo para evoluções (`feat/` ou outro) será definido quando elas começarem.
+
 ### 3.3 Versões e tags
 
 - **Calendário:** `AAAA.MM.N`, por exemplo `2026.10.0` e `2026.10.1` para uma correção. As entregas já são organizadas por data e a área entende "versão de outubro". O número fica no `pom.xml`, no `package.json` e na tag `v2026.10.0`.
+- **Prática atual:** a versão do mês é `AAAA.MM.N` (ex.: `2026.11.2`), e as correções sobre ela acrescentam `.0.N` (ex.: `2026.11.2.0.1`, `2026.11.2.0.4`). Cada versão tem entrada em `frontend/src/data/versoes.js` (página Versões do Sisaudin) e em `docs/HISTORICO-ENTREGAS.md`; tag `v<versão>` na implantação (ex.: `v2026.11.2.0.2`).
 - **Uma tag por implantação em produção.** A tag é imutável. Para saber o que está em produção, basta olhar a última tag implantada.
 - **Versão visível no sistema:** no rodapé do front (`VITE_APP_VERSION`) e numa rota do backend (`/api/versao` ou `/actuator/info`). Isso ajuda a conferir que o navegador e o servidor estão na versão certa.
 
 ### 3.4 Commits, PRs e histórico de mudanças
 
-- Mensagens no padrão `tipo: descrição`, por exemplo `fix: RAI-F abria 404 após criar` ou `feat: Parecer no modelo oficial`. Tipos: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `db`.
+- Mensagens em português no padrão **`Área: o que mudou`** (o que se usa desde novembro de 2026; o padrão `tipo: descrição` proposto antes foi descartado):
+  - assunto de até ~72 caracteres, sem ponto final, sem prefixo `fix:`/`feat:`. A área é a tela, o documento ou o módulo. Exemplos: `PDF: espaço para a assinatura digital do gov.br acima de cada linha`, `Item de trabalho: Gerente e opção em branco`, `Docs: causa das imagens quebradas na homologação`;
+  - casos fixos: `Versão 2026.11.2.0.4: resumo` (registro da versão), `Histórico: 2026.11.2.0.2 implantada em produção (04/12)`, `Mensagens de lançamento da versão ...`, `SOL-<id>: ...` (registros de uma solicitação), `Processo de desenvolvimento: ...`; trabalho incompleto termina com `(em andamento)`;
+  - corpo, depois de uma linha em branco, com linhas de até ~72 caracteres: sintoma e causa, correção, como foi testado e efeitos no banco, quando houver;
+  - commits feitos com o Claude terminam com a linha `Co-Authored-By`.
 - O PR substitui o `.patch` e o relatório em `docs/alteracoes-<data>/`. A descrição do PR traz o sintoma, a causa, a correção, como foi testado e os efeitos no banco. O modelo vai em `.github/pull_request_template.md`.
 - `CHANGELOG.md` na raiz, alimentado a cada PR na seção "Próxima versão" e fechado na tag. O `CONTROLE-VERSAO.md` de 2026.10 vira a primeira entrada.
 - Demandas e defeitos em Issues (ou na ferramenta da TI), ligados ao PR que os resolve (`Corrige #12`).
@@ -165,7 +172,7 @@ A pirâmide começa pelas regras que já quebraram:
 | Aceite | `TESTES-SISTEMA.html`, executado pela área na homologação | Manual |
 
 - O teste `contextLoads` atual precisa de um banco. No CI, ele roda com o MySQL de serviço, ou é trocado por testes que não sobem o contexto inteiro.
-- Regra prática: **toda correção vem com o teste que teria pegado o defeito.**
+- Regra prática: **toda correção vem com o teste que teria pegado o defeito.** Adotada em parte desde 15/12/2026: o agente `implementador` escreve o teste de unidade (JUnit + Mockito, sem banco) quando a correção é numa regra do backend (ver `docs/MULTIAGENTES.md`).
 - Análise estática: ESLint (já existe) e, opcionalmente, SpotBugs no backend. O Dependabot avisa sobre dependências com falhas de segurança.
 
 ---
