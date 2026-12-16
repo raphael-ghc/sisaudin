@@ -200,7 +200,7 @@
         passos: ['Abra um relatório existente.', 'Clique em <b>Gerar PDF no Servidor</b>.'],
         esperado: ['O PDF é gerado e baixado, com capa, sumário e conteúdo do relatório.'] }
     ]},
-    { id: 'REL', titulo: '3. RAI e REAI: menu e criação', intro: 'Regra: item PAINT gera RAI (Relatório de Auditoria Interna); item EXTRA gera REAI (Relatório Especial). Item sem tipo não gera relatório. Cada item tem um só relatório preliminar.', casos: [
+    { id: 'REL', titulo: '3. RAI e REAI: menu e criação', intro: 'Regra: item PAINT gera RAI (Relatório de Auditoria Interna); item EXTRA gera REAI (Relatório Especial). Item sem tipo não gera relatório. Cada item tem um só relatório preliminar. Desde a versão 2026.11.2.0.3 (09/12), o relatório novo já vem com os textos padrão do modelo Word do RAI; o que está entre colchetes é marcador, e os que têm dado no item ou no primeiro Planejamento saem preenchidos. Relatórios criados antes não mudam.', casos: [
       { id: 'REL-01', amb: 'HP', titulo: 'Menu “Criar Documento” em item PAINT',
         pre: 'Em produção, use um item PAINT real ainda sem relatório e apenas abra o menu, sem criar nada.',
         passos: ['Na lista de itens, abra o menu <b>Criar Documento</b> do item {PAINT}.'],
@@ -281,7 +281,7 @@
         passos: ['No item {NTEC}, escolha <b>Criar Documento → Nota Técnica</b>.', 'Recarregue a página.'],
         esperado: ['Abre o editor da nota técnica.', 'Depois de recarregar, a mesma nota continua aberta.'] }
     ]},
-    { id: 'NOT', titulo: '7. Textos iniciais das notas', intro: 'Antes, os dois “Texto Inicial” das notas preliminar e final voltavam vazios ao reabrir.', casos: [
+    { id: 'NOT', titulo: '7. Textos iniciais das notas', intro: 'Antes, os dois “Texto Inicial” das notas preliminar e final voltavam vazios ao reabrir. Textos padrão (parágrafos de abertura do modelo) só existem no RAI e no REAI, desde a versão 2026.11.2.0.3. NA-P, NA-F, Nota Técnica e Parecer ainda começam com o texto provisório do RAI (“Este relatório tem como objetivo avaliar as inconformidades…”); a SAI já tinha texto padrão nas orientações; OS e Carta de Apresentação ainda não têm. Para esses documentos, ainda não há versão prevista.', casos: [
       { id: 'NOT-01', amb: 'H', titulo: 'Textos iniciais da Nota de Auditoria Preliminar',
         passos: ['Na nota preliminar do item {NOTAS}, escreva um texto em “Informações Preliminares - Texto Inicial” e outro em “Constatações e Recomendações - Texto Inicial”.', 'Espere “Salvo às hh:mm” e recarregue.'],
         esperado: ['Os dois textos continuam lá.', 'As demais seções não mudaram.'] },
