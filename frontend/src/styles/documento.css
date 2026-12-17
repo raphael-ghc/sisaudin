@@ -265,6 +265,19 @@ body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
   font-size: 10pt;
 }
 
+/* ---------- PDF anexado (imagens das páginas) ----------
+   Altura útil da folha em retrato: 297 - 30 - 26 = 241 mm; 215 mm deixa espaço para o título
+   do anexo (17/12: era 200 mm). O tamanho fica aqui, não inline, para a paisagem poder mudá-lo. */
+.pagina-pdf-anexo img {
+  max-width: 100%;
+  max-height: 215mm;
+}
+/* Da 2ª página em diante a folha não tem o título: imagem maior (17/12). Limite medido no PDF do
+   servidor com o espaçamento real: 232 mm; 230 deixa folga. */
+.pagina-pdf-anexo + .pagina-pdf-anexo img {
+  max-height: 230mm;
+}
+
 /* ---------- Impressão (Ctrl+P) e PDF do servidor ---------- */
 @media print {
   /* Margens da folha timbrada: o servidor desenha o cabeçalho e o rodapé nessas áreas. */
@@ -315,6 +328,25 @@ body:not(.pdf-servidor) .documento.documento .toc-page-num::after {
   /* A moldura da nota introdutória (versões finais) continua ocupando a folha. */
   html body .documento.documento #page-nota > div {
     min-height: 236mm;
+  }
+
+  /* Páginas de PDF anexado em paisagem saem em folha A4 paisagem (17/12). Só o size: as margens
+     vêm do @page geral e do PdfGeneratorService (iguais nos dois). */
+  @page anexo-paisagem { size: A4 landscape; }
+  @page anexo-retrato { size: A4 portrait; }
+  /* Altura útil em paisagem: 210 - 30 - 26 = 154 mm; 130 mm deixa folga para o título. */
+  html body .documento.documento .pagina-pdf-anexo.paisagem { page: anexo-paisagem; }
+  html body .documento.documento .pagina-pdf-anexo.paisagem img { max-height: 130mm; }
+  /* Sem o título (2ª página em diante): limite medido 144 mm; 142 deixa folga. */
+  html body .documento.documento .pagina-pdf-anexo + .pagina-pdf-anexo.paisagem img { max-height: 142mm; }
+  /* Quando a 1ª página do anexo é paisagem, a seção inteira vira paisagem: senão a troca de
+     página nomeada deixaria o título sozinho numa folha em retrato. As páginas em retrato
+     voltam a folha retrato. */
+  html body .documento.documento .page:has(> h2 + .anexo-arquivos > :first-child > .paginas-pdf-anexo.comeca-paisagem) {
+    page: anexo-paisagem !important;
+  }
+  html body .documento.documento .page:has(> h2 + .anexo-arquivos > :first-child > .paginas-pdf-anexo.comeca-paisagem) .pagina-pdf-anexo.retrato {
+    page: anexo-retrato;
   }
 
   html body .documento.documento .capa-page { page: capa !important; }

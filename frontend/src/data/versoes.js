@@ -33,6 +33,7 @@ export const VERSOES = [
         itens: [
           'Corrigido: o botão Visualizar dos arquivos não mostrava o conteúdo do PDF (a janela ficava em branco). Vale também para os papéis de trabalho.',
           'O PDF enviado num anexo adicional aparece na prévia e no "Gerar PDF no Servidor" página por página, com o título do anexo junto da primeira. Antes aparecia só o nome do arquivo.',
+          'As páginas do PDF aparecem um pouco maiores e, quando uma página do PDF está em paisagem, ela sai numa folha em paisagem do documento.',
           'Word, Excel e outros formatos continuam só listados pelo nome e formato.',
         ],
       },

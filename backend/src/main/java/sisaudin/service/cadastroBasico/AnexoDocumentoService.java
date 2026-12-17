@@ -9,6 +9,8 @@ import sisaudin.dto.AnexoDocumentoDTO;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.rendering.ImageType;
 import org.apache.pdfbox.rendering.PDFRenderer;
 
@@ -21,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -98,6 +101,29 @@ public class AnexoDocumentoService {
         try (PDDocument doc = Loader.loadPDF(new File(anexo.getFilePath()))) {
             return doc.getNumberOfPages();
         }
+    }
+
+    /**
+     * Orientação de cada página do PDF anexado (true = paisagem), como aparece na imagem gerada:
+     * CropBox com largura e altura trocadas quando a página tem rotação de 90 ou 270 graus.
+     */
+    public List<Boolean> paginasEmPaisagem(AnexoDocumento anexo) throws IOException {
+        List<Boolean> paisagem = new ArrayList<>();
+        try (PDDocument doc = Loader.loadPDF(new File(anexo.getFilePath()))) {
+            for (PDPage pagina : doc.getPages()) {
+                PDRectangle caixa = pagina.getCropBox();
+                float largura = caixa.getWidth();
+                float altura = caixa.getHeight();
+                int rotacao = Math.floorMod(pagina.getRotation(), 360);
+                if (rotacao == 90 || rotacao == 270) {
+                    float troca = largura;
+                    largura = altura;
+                    altura = troca;
+                }
+                paisagem.add(largura > altura);
+            }
+        }
+        return paisagem;
     }
 
     /** Página (começando em 1) do PDF anexado, em JPEG. Gera na 1ª vez e reaproveita depois. */

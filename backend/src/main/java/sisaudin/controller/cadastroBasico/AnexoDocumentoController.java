@@ -76,13 +76,14 @@ public class AnexoDocumentoController {
 
     // Páginas de um PDF anexado como imagens (14/12/2026), para a prévia e o PDF do servidor.
     @GetMapping("/{id}/paginas")
-    public ResponseEntity<Map<String, Integer>> contarPaginas(@PathVariable Long id) {
+    public ResponseEntity<Map<String, Object>> contarPaginas(@PathVariable Long id) {
         Optional<AnexoDocumento> anexoOpt = anexoDocumentoService.getById(id);
         if (anexoOpt.isEmpty() || !anexoDocumentoService.ehPdf(anexoOpt.get())) {
             return ResponseEntity.notFound().build();
         }
         try {
-            return ResponseEntity.ok(Map.of("paginas", anexoDocumentoService.contarPaginasPdf(anexoOpt.get())));
+            List<Boolean> paisagem = anexoDocumentoService.paginasEmPaisagem(anexoOpt.get());
+            return ResponseEntity.ok(Map.of("paginas", paisagem.size(), "paisagem", paisagem));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.unprocessableEntity().build();

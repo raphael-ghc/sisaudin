@@ -8,14 +8,14 @@ import { API_URL } from '../api/config';
 
 export default function PaginasPdfAnexo({ arquivo }) {
   const id = arquivo && arquivo.id;
-  const [lido, setLido] = useState({ id: null, paginas: 0 });
+  const [lido, setLido] = useState({ id: null, paginas: 0, paisagem: [] });
   useEffect(() => {
     if (!id) return undefined;
     let ativo = true;
     fetch(`${API_URL}/anexos/${id}/paginas`)
       .then((r) => (r.ok ? r.json() : { paginas: 0 }))
-      .then((d) => { if (ativo) setLido({ id, paginas: Number(d.paginas) || 0 }); })
-      .catch(() => { if (ativo) setLido({ id, paginas: 0 }); });
+      .then((d) => { if (ativo) setLido({ id, paginas: Number(d.paginas) || 0, paisagem: Array.isArray(d.paisagem) ? d.paisagem : [] }); })
+      .catch(() => { if (ativo) setLido({ id, paginas: 0, paisagem: [] }); });
     return () => { ativo = false; };
   }, [id]);
   // null: carregando; 0: sem id ou falhou (volta à lista)
@@ -32,14 +32,16 @@ export default function PaginasPdfAnexo({ arquivo }) {
       </div>
     );
   }
+  // Orientação de cada página (vem de /paginas); o documento.css põe a folha em paisagem na impressão.
+  const paisagem = lido.paisagem || [];
   return (
-    <div className="paginas-pdf-anexo" style={{ width: '100%' }}>
+    <div className={`paginas-pdf-anexo${paisagem[0] ? ' comeca-paisagem' : ''}`} style={{ width: '100%' }}>
       {Array.from({ length: paginas }, (_, i) => (
-        <div key={i} className="pagina-pdf-anexo" style={{ breakInside: 'avoid', pageBreakInside: 'avoid', textAlign: 'center', marginBottom: '4mm' }}>
+        <div key={i} className={`pagina-pdf-anexo ${paisagem[i] ? 'paisagem' : 'retrato'}`} style={{ breakInside: 'avoid', pageBreakInside: 'avoid', textAlign: 'center', marginBottom: '4mm' }}>
           <img
             src={`${API_URL}/anexos/${id}/paginas/${i + 1}`}
             alt={`${arquivo.name} - página ${i + 1} de ${paginas}`}
-            style={{ maxWidth: '100%', maxHeight: '200mm', objectFit: 'contain', border: '1px solid #d1d5db', display: 'inline-block' }}
+            style={{ objectFit: 'contain', border: '1px solid #d1d5db', display: 'inline-block' }}
           />
         </div>
       ))}

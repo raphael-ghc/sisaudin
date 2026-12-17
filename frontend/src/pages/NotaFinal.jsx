@@ -2964,7 +2964,7 @@ export default function NotaFinal() {
                       </>
                     ) : (
                       // sem flex (14/12): o PDF anexado ocupa várias páginas, e o Chromium pagina mal dentro de flex
-                      <div className="py-4" style={{ width: '100%' }}>
+                      <div className="py-4 anexo-arquivos" style={{ width: '100%' }}>
                         {allFiles && allFiles.length > 0 ? (
                           allFiles.map((arq, idx) => (
                             <div key={idx} className="mb-4 w-full" style={{ textAlign: 'center' }}>
