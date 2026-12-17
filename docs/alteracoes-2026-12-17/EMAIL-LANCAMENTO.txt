@@ -24,7 +24,7 @@ Vale para RAI, REAI, Notas de Auditoria, Nota Técnica e Parecer.
 - Word, Excel e outros formatos continuam só listados pelo nome e formato.
 - As páginas do PDF anexado entram como imagem, por isso o texto delas não pode ser selecionado no PDF final.
 
-Para os documentos que ainda vão ser enviados ao PDF, basta gerar o PDF de novo.
+Nos documentos que já têm PDF anexado, basta gerar o PDF do documento de novo para as páginas aparecerem.
 
 
 O detalhe de cada mudança está no menu Sisaudin > Versões do Sisaudin.
