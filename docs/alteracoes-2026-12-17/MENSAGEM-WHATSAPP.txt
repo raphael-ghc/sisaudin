@@ -1,0 +1,15 @@
+*Sisaudin atualizado — versão 2026.11.2.0.5* ✅
+
+Pessoal, no primeiro acesso apertem *Ctrl+F5* para carregar as telas novas.
+
+👁️ *Visualizar de arquivos* — o botão Visualizar dos arquivos PDF abria em branco. Corrigido, inclusive nos papéis de trabalho.
+
+📎 *PDF nos anexos adicionais* — o PDF anexado a RAI, REAI, Notas de Auditoria, Nota Técnica e Parecer agora aparece página por página na prévia e no Gerar PDF no Servidor, com o título do anexo junto da primeira página. Antes aparecia só o nome do arquivo.
+
+📐 *Páginas maiores* — as páginas do PDF anexado saem maiores. Página em paisagem sai numa folha em paisagem.
+
+📄 *Word, Excel e outros* — continuam só listados pelo nome.
+
+⚠️ *Texto não selecionável* — as páginas do PDF anexado entram como imagem, então o texto delas não pode ser selecionado no PDF final.
+
+Detalhes em *Sisaudin > Versões do Sisaudin*. Erros e pedidos em *Sisaudin > Solicitar Mudanças*. 🙏

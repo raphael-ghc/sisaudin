@@ -1,0 +1,43 @@
+Assunto: Sisaudin atualizado: versão 2026.11.2.0.5 (PDF nos anexos adicionais)
+
+Prezados(as),
+
+O Sisaudin recebeu a atualização 2026.11.2.0.5, implantada em [data]. Ela corrige o Visualizar dos arquivos PDF e faz com que o PDF enviado num anexo adicional apareça, página por página, no PDF do documento.
+
+ANTES DE COMEÇAR
+
+No primeiro acesso depois da atualização, apertem Ctrl+F5. Isso carrega a versão nova das telas.
+
+
+1. VISUALIZAR DOS ARQUIVOS
+
+- O botão Visualizar dos arquivos PDF abria uma janela em branco. Está corrigido. Vale também para os papéis de trabalho.
+
+
+2. PDF NOS ANEXOS ADICIONAIS
+
+Vale para RAI, REAI, Notas de Auditoria, Nota Técnica e Parecer.
+
+- O PDF enviado num anexo adicional aparece na prévia e no Gerar PDF no Servidor, página por página, com o título do anexo junto da primeira página. Antes aparecia só o nome do arquivo.
+- As páginas do PDF anexado saem um pouco maiores.
+- Quando uma página do PDF anexado está em paisagem, ela sai numa folha em paisagem do documento.
+- Word, Excel e outros formatos continuam só listados pelo nome e formato.
+- As páginas do PDF anexado entram como imagem, por isso o texto delas não pode ser selecionado no PDF final.
+
+Para os documentos que ainda vão ser enviados ao PDF, basta gerar o PDF de novo.
+
+
+O detalhe de cada mudança está no menu Sisaudin > Versões do Sisaudin.
+
+
+PEDIDOS DE MELHORIA E RELATOS DE ERRO
+
+Pedidos de melhoria e relatos de erro devem ser registrados pelo menu Sisaudin > Solicitar Mudanças. Para facilitar a análise, informem:
+- a hora em que aconteceu;
+- o documento (tipo, número e item de trabalho);
+- a mensagem que apareceu, de preferência com um print da tela.
+
+Atenciosamente,
+
+[Nome]
+[Setor / contato]
