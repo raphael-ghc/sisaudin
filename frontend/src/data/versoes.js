@@ -23,7 +23,7 @@ export const URL_NOVA_SOLICITACAO = `${URL_SOLICITACOES.split('#')[0]}#nova`;
 export const VERSOES = [
   {
     versao: '2026.11.2.0.5',
-    data: '14/12/2026',
+    data: '17/12/2026',
     tipo: 'correcao',
     titulo: 'PDF nos anexos adicionais',
     resumo: 'Arquivos PDF enviados nos anexos adicionais passam a abrir no Visualizar e a aparecer, página por página, na prévia e no PDF do documento.',
