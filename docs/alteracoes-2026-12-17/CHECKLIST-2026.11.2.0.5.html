@@ -110,7 +110,7 @@
 <header>
   <h1>Checklist — Versão 2026.11.2.0.5: homologação e produção</h1>
   <p>Correção de <b>14/12</b> com complemento de <b>17/12</b>: o PDF anexado nos anexos adicionais (RAI, REAI, NA-P, NA-F, Nota Técnica e Parecer) aparece página por página na prévia e no "Gerar PDF no Servidor"; páginas em paisagem saem em folha paisagem; o "Visualizar" do PDF deixa de abrir em branco. <b>Backend e front</b>; <b>sem mudança de banco</b> nesta versão.</p>
-  <p>Ramo <code>patch-anexos-pdf</code> (código até <code>1dcc52e</code>). Já contém a 2026.11.2.0.4 (tag <code>v2026.11.2.0.4</code>, com a conversão da Nota de Auditoria na subida): se o ambiente ainda não tem a 0.4, ela sobe junto (seção 1). Detalhes em <code>docs/HISTORICO-ENTREGAS.md</code>; casos de teste PDF-15 e PDF-16 em <code>docs/alteracoes-2026-10-27/TESTES-SISTEMA.html</code>; mensagens aos usuários em <code>docs/alteracoes-2026-12-17/</code>.</p>
+  <p>Ramo <code>patch-anexos-pdf</code> (código até <code>1dcc52e</code>). Sobre a 2026.11.2.0.4, que já está em produção (tag <code>v2026.11.2.0.4</code>): em produção esta implantação não mexe no banco. Num ambiente sem a 0.4 (homologação desatualizada), ela sobe junto, com a conversão da Nota de Auditoria (seção 1). Detalhes em <code>docs/HISTORICO-ENTREGAS.md</code>; casos de teste PDF-15 e PDF-16 em <code>docs/alteracoes-2026-10-27/TESTES-SISTEMA.html</code>; mensagens aos usuários em <code>docs/alteracoes-2026-12-17/</code>.</p>
 </header>
 
 <div class="bar">
@@ -170,7 +170,7 @@
   <h2>1. Conferências no ambiente (antes; só leitura) <span class="count"></span></h2>
 
   <div class="item"><input type="checkbox" id="c1-versao"><div class="body">
-    <div class="title">A 2026.11.2.0.4 já está neste ambiente? <span class="tag crit">crítico</span></div>
+    <div class="title">A 2026.11.2.0.4 já está neste ambiente? <span class="tag crit">crítico</span> <span class="tag opt">em produção: sim (18/12)</span></div>
     <div class="codebox"><pre><code>SELECT nome, executada_em, resumo FROM NOME_DO_BANCO.sisaudin_migracao
  WHERE nome = '2026-12-nota-preliminar-recomendacao-constatacao-id-nulo';</code></pre></div>
     <ul>
